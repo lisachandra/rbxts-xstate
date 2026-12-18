@@ -200,7 +200,7 @@ export interface SendToAction<
  *
  * @param actor - The `ActorRef` to send the event to.
  * @param event - The event to send, or an expression that evaluates to the event to send.
- * @param options - Send action options
+ * @param options - Send action options.
  *
  *   - `id` - The unique send event identifier (used with `cancel()`).
  *   - `delay` - The number of milliseconds to delay the sending of the event.

@@ -37,7 +37,7 @@ const defaultWaitForOptions: WaitForOptions = {
  * @param predicate - Determines if a value matches the condition to wait for.
  * @param options
  * @returns A promise that eventually resolves to the emitted value that matches
- * the condition
+ * the condition.
  */
 export function waitFor<TActorRef extends AnyActorRef>(
 	actorRef: TActorRef,
