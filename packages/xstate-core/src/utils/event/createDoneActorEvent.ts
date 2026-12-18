@@ -6,8 +6,8 @@ import { DoneActorEvent } from "types";
  * An invoked service is terminated when it has reached a top-level final state node, but not when
  * it is canceled.
  *
- * @param invokeId - The invoked service ID
- * @param output - The data to pass into the event
+ * @param invokeId - The invoked service ID.
+ * @param output - The data to pass into the event.
  */
 
 export function createDoneActorEvent(invokeId: string, output?: unknown): DoneActorEvent {

@@ -104,7 +104,7 @@ export type ObservableActorRef<TContext> = ActorRefFromLogic<ObservableActorLogi
  *
  *   - `input` - Data that was provided to the observable actor
  *   - `self` - The parent actor
- *   - `system` - The actor system to which the observable actor belongs
+ *   - `system` - The actor system to which the observable actor belongs.
  *
  *   It should return a {@link Subscribable}, which is compatible with an RxJS Observable, although
  *   RxJS is not required to create them.

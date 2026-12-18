@@ -68,8 +68,8 @@ type _GroupTestValues<TTestValue extends string | TestValue> = TTestValue extend
  * 	```;
  *
  * @param config - The state machine configuration.
- * @param options - DEPRECATED: use `setup({ ... })` or `machine.provide({ ... })` to provide machine
- *   implementations instead.
+ * @param options - DEPRECATED: use `setup({ ... })` or `machine.provide({ ... })` to provide
+ *   machine implementations instead.
  */
 export function createMachine<
 	TContext extends MachineContext,

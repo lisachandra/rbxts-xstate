@@ -373,7 +373,7 @@ function serializeMachineTransition(
  * @param options - Options for the created test model:
  *
  *   - `events`: an object mapping string event types (e.g., `SUBMIT`) to an event test config (e.g.,
- *     `{exec: () => {...}, cases: [...]}`)
+ *     `{exec: () => {...}, cases: [...]}`).
  */
 export function createTestModel<TMachine extends AnyStateMachine>(
 	machine: TMachine,

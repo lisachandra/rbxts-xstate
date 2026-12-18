@@ -241,8 +241,8 @@ export class StateMachine<
 	 * Determines the next snapshot given the current `snapshot` and received `event`. Calculates a
 	 * full macrostep from all microsteps.
 	 *
-	 * @param snapshot - The current snapshot
-	 * @param event - The received event
+	 * @param snapshot - The current snapshot.
+	 * @param event - The received event.
 	 */
 	public transition(
 		snapshot: MachineSnapshot<
@@ -264,8 +264,8 @@ export class StateMachine<
 	/**
 	 * Determines the next state given the current `state` and `event`. Calculates a microstep.
 	 *
-	 * @param state - The current state
-	 * @param event - The received event
+	 * @param state - The current state.
+	 * @param event - The received event.
 	 */
 	public microstep(
 		snapshot: MachineSnapshot<

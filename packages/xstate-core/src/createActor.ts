@@ -125,8 +125,8 @@ export class Actor<TLogic extends AnyActorLogic> implements ActorRef<
 	/**
 	 * Creates a new actor instance for the given logic with the provided options, if any.
 	 *
-	 * @param logic - The logic to create an actor from
-	 * @param options - Actor options
+	 * @param logic - The logic to create an actor from.
+	 * @param options - Actor options.
 	 */
 	constructor(
 		public logic: TLogic,

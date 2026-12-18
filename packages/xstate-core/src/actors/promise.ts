@@ -106,7 +106,7 @@ const controllerMap = new WeakMap<AnyActorRef, AbortController>();
  *
  *   - `input` - Data that was provided to the promise actor
  *   - `self` - The parent actor of the promise actor
- *   - `system` - The actor system to which the promise actor belongs
+ *   - `system` - The actor system to which the promise actor belongs.
  *
  * @see {@link https://stately.ai/docs/input | Input docs} for more information about how input is passed
  */

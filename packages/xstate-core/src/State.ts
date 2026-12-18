@@ -119,7 +119,7 @@ interface MachineSnapshotBase<
 	 * even if the transitions have no actions nor change the state value.
 	 *
 	 * @param event - The event to test.
-	 * @returns Whether the event will cause a transition
+	 * @returns Whether the event will cause a transition.
 	 */
 	can(event: TEvent): boolean;
 

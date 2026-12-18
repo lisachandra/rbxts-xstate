@@ -33,8 +33,8 @@ const defaultWaitForOptions: WaitForOptions = {
  * 	state.hasTag("loaded"); // true
  * 	```;
  *
- * @param actorRef - The actor ref to subscribe to
- * @param predicate - Determines if a value matches the condition to wait for
+ * @param actorRef - The actor ref to subscribe to.
+ * @param predicate - Determines if a value matches the condition to wait for.
  * @param options
  * @returns A promise that eventually resolves to the emitted value that matches
  * the condition

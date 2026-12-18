@@ -85,7 +85,7 @@ export type TransitionActorRef<TContext, TEvent extends EventObject> = ActorRefF
  * Actors created from transition logic (“transition actors”) can:
  *
  * - Receive events
- * - Emit snapshots of its state
+ * - Emit snapshots of its state.
  *
  * The transition function’s `state` is used as its transition actor’s `context`.
  *
@@ -133,14 +133,14 @@ export type TransitionActorRef<TContext, TEvent extends EventObject> = ActorRefF
  *   - `event` - the received event.
  *   - `actorScope` - the actor scope object, with properties like `self` and `system`.
  *
- * @param initialContext - The initial state of the transition function, either an object representing
- *   the state, or a function which returns a state object. If a function, it will receive as its
- *   only argument an object with the following properties:
+ * @param initialContext - The initial state of the transition function, either an object
+ *   representing the state, or a function which returns a state object. If a function, it will
+ *   receive as its only argument an object with the following properties:
  *
  *   - `input` - the `input` provided to its parent transition actor.
  *   - `self` - a reference to its parent transition actor.
  *
- * @returns Actor logic
+ * @returns Actor logic.
  * @see {@link https://stately.ai/docs/input | Input docs} for more information about how input is passed
  */
 export function fromTransition<
