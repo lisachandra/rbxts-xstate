@@ -2,7 +2,7 @@ import { describe, beforeEach, it, expect, afterAll, beforeAll } from "@rbxts/je
 import { createMachine, StateValue, stateIn } from "@rbxts/xstate";
 import { testAll } from "../utils";
 
-describe("Example 6.16", () => {
+describe("example 6.16", () => {
 	const machine = createMachine({
 		type: "parallel",
 		states: {

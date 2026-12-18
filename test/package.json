@@ -1,48 +1,44 @@
 {
-	"name": "test",
-	"version": "0.1.0",
+	"name": "@rbxts/test-xstate",
+	"version": "0.0.0",
 	"private": true,
-	"license": "MIT",
+	"description": "Test workspace for @rbxts/xstate and @rbxts/xstate-react.",
+	"type": "module",
 	"scripts": {
-		"build": "shx rm -rf out && rbxtsc --rojo ../default.project.json --includePath out/include --noInclude --allowCommentDirectives --verbose",
-		"dev": "shx rm -rf out && rbxtsc --rojo ../default.project.json --includePath out/include --noInclude --allowCommentDirectives -w"
-	},
-	"dependencies": {
-		"@rbxts/dom-testing-library": "^8.14.0-rc.3",
-		"@rbxts/jest": "^0.1.0",
-		"@rbxts/jest-globals": "^0.1.0",
-		"@rbxts/jest-vendor": "./packages/jest-vendor",
-		"@rbxts/luau-polyfill": "^1.0.0",
-		"@rbxts/pretty-format": "^0.1.0",
-		"@rbxts/react": "^17.2.3",
-		"@rbxts/react-roblox": "^17.2.3",
-		"@rbxts/react-roblox-fire": "^0.1.0",
-		"@rbxts/react-testing-library": "^12.1.5-rc.3",
-		"@rbxts/react-vendor": "*",
-		"@rbxts/regexp": "^0.2.1-ts.4",
-		"@rbxts/rx": "^7.8.2-rc.1",
-		"@rbxts/services": "^1.0.0",
-		"@rbxts/use-sync-external-store": "^1.0.0",
-		"@rbxts/whatwg-abort-controller": "^3.0.0-rc.3",
-		"@rbxts/whatwg-event-target": "^6.0.2-rc.3",
-		"@rbxts/xstate": "workspace:^",
-		"@rbxts/xstate-react": "workspace:^"
-	},
-	"dependenciesMeta": {
-		"@rbxts/xstate": {
-			"injected": true
-		},
-		"@rbxts/xstate-react": {
-			"injected": true
-		}
+		"build": "shx rm -rf out && sloptor build --type game --includePath node_modules/@lisachandra/types/out/include --noInclude --verbose --allowCommentDirectives",
+		"dev": "shx rm -rf out && sloptor build --type game --includePath node_modules/@lisachandra/types/out/include --noInclude --watch --allowCommentDirectives",
+		"serve:rbx-tree": "io-serve",
+		"serve:sourcemap": "rojo sourcemap --watch default.project.json --output sourcemap.json",
+		"serve:rojo": "rojo serve default.project.json",
+		"test": "pnpm exec jest-roblox --config ./jest.config.ts"
 	},
 	"devDependencies": {
-		"@rbxts/compiler-types": "^3.0.0-types.0",
-		"@rbxts/types": "^1.0.844",
-		"ajv": "^8.12.0",
-		"pkg-up": "^3.1.0",
-		"rbxts-transformer-xstate": "1.0.0",
-		"roblox-ts": "^3.0.0",
-		"shx": "^0.3.4"
+		"@isentinel/jest-roblox": "catalog:",
+		"@isentinel/tsconfig": "catalog:",
+		"@lisachandra/types": "catalog:",
+		"@rbxts/compiler-types": "catalog:",
+		"@rbxts/dom-testing-library": "catalog:",
+		"@rbxts/jest": "catalog:",
+		"@rbxts/jest-globals": "catalog:",
+		"@rbxts/jest-vendor": "link:./packages/jest-vendor",
+		"@rbxts/luau-polyfill": "catalog:",
+		"@rbxts/react": "catalog:",
+		"@rbxts/react-roblox": "catalog:",
+		"@rbxts/react-roblox-fire": "catalog:",
+		"@rbxts/react-testing-library": "catalog:",
+		"@rbxts/react-vendor": "catalog:",
+		"@rbxts/regexp": "catalog:",
+		"@rbxts/rx": "catalog:",
+		"@rbxts/services": "catalog:",
+		"@rbxts/types": "catalog:",
+		"@rbxts/use-sync-external-store": "catalog:",
+		"@rbxts/whatwg-abort-controller": "catalog:",
+		"@rbxts/whatwg-event-target": "catalog:",
+		"@rbxts/xstate": "workspace:*",
+		"@rbxts/xstate-react": "workspace:*",
+		"io-serve": "catalog:",
+		"rbxts-transformer-xstate": "catalog:",
+		"shx": "catalog:",
+		"typescript": "catalog:"
 	}
 }

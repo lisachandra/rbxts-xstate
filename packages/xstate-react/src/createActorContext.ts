@@ -52,8 +52,10 @@ export function createActorContext<TLogic extends AnyActorLogic>(
 		});
 	}
 
-	// TODO: add properties to actor ref to make more descriptive
-	// Provider.displayName = `ActorProvider`;
+	/*
+	 * TODO: add properties to actor ref to make more descriptive
+	 * Provider.displayName = `ActorProvider`;
+	 */
 
 	function useContext(): Actor<TLogic> {
 		const actor = React.useContext(ReactContext);

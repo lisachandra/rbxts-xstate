@@ -1,65 +1,72 @@
 {
 	"name": "@rbxts/xstate-react",
 	"version": "5.0.3-rc.3",
+	"private": false,
 	"description": "XState tools for React. (Ported to Roblox-TS)",
-	"main": "out/init.luau",
-	"types": "out/index.d.ts",
+	"keywords": [
+		"graph",
+		"hook",
+		"machine",
+		"react",
+		"scxml",
+		"state",
+		"statechart"
+	],
+	"homepage": "https://github.com/lisachandra/rbxts-xstate/tree/main/packages/xstate-react#readme",
+	"bugs": {
+		"url": "https://github.com/lisachandra/rbxts-xstate/issues"
+	},
+	"license": "MIT",
+	"contributors": [
+		"David Khourshid <davidkpiano@gmail.com>",
+		"lisachandra <lisachandra@proton.me>"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/lisachandra/rbxts-xstate.git"
+	},
 	"files": [
 		"out",
 		"default.project.json",
 		"!**/*.tsbuildinfo",
 		"!**/__tests__"
 	],
-	"keywords": [
-		"state",
-		"machine",
-		"statechart",
-		"scxml",
-		"state",
-		"graph",
-		"react",
-		"hook"
-	],
+	"type": "module",
+	"main": "out/init.luau",
+	"types": "out/index.d.ts",
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
 	"scripts": {
-		"build": "shx rm -rf out && rbxtsc --verbose",
-		"dev": "shx rm -rf out && rbxtsc -w"
+		"build": "shx rm -rf out && sloptor build --type package --no-include",
+		"dev": "sloptor build --type package --no-include --watch",
+		"clean": "shx rm -rf out flamework.build .jest-roblox .rotor",
+		"prepare": "node ../../scripts/prepare.mjs"
 	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/lisachandra/rbxts-xstate.git"
-	},
-	"contributors": [
-		"David Khourshid <davidkpiano@gmail.com>",
-		"lisachandra <lisachandra@proton.me>"
-	],
-	"license": "MIT",
-	"bugs": {
-		"url": "https://github.com/lisachandra/rbxts-xstate/issues"
-	},
-	"homepage": "https://github.com/lisachandra/rbxts-xstate/tree/main/packages/xstate-react#readme",
 	"dependencies": {
-		"@rbxts/luau-polyfill": "^1.0.0",
-		"@rbxts/services": "^1.0.0",
-		"@rbxts/use-sync-external-store": "^1.0.0"
+		"@rbxts/luau-polyfill": "catalog:",
+		"@rbxts/services": "catalog:",
+		"@rbxts/use-sync-external-store": "catalog:"
 	},
-	"peerDependenciesMeta": {
-		"@rbxts/xstate": {
-			"optional": true
-		}
+	"devDependencies": {
+		"@isentinel/tsconfig": "catalog:",
+		"@lisachandra/types": "catalog:",
+		"@rbxts/compiler-types": "catalog:",
+		"@rbxts/react": "catalog:",
+		"@rbxts/react-vendor": "catalog:",
+		"@rbxts/types": "catalog:",
+		"@rbxts/xstate": "workspace:*",
+		"shx": "catalog:",
+		"typescript": "catalog:"
 	},
 	"peerDependencies": {
 		"@rbxts/react": "^17.2.3",
 		"@rbxts/xstate": "*"
 	},
-	"devDependencies": {
-		"@rbxts/compiler-types": "^3.0.0-types.0",
-		"@rbxts/react": "^17.2.3",
-		"@rbxts/react-vendor": "*",
-		"@rbxts/types": "^1.0.844",
-		"@rbxts/xstate": "workspace:^",
-		"ajv": "^8.12.0",
-		"pkg-up": "^3.1.0",
-		"roblox-ts": "^3.0.0",
-		"shx": "^0.3.4"
+	"peerDependenciesMeta": {
+		"@rbxts/xstate": {
+			"optional": true
+		}
 	}
 }

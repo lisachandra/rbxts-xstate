@@ -41,28 +41,27 @@ export type ObservableActorLogic<
  * The type of `self` within the actor's logic.
  *
  * @example
+ * 	```ts
+ * 	import { fromObservable, createActor } from "@rbxts/xstate";
+ * 	import { interval } from "rxjs";
  *
- * ```ts
- * import { fromObservable, createActor } from "@rbxts/xstate";
- * import { interval } from "rxjs";
+ * 	// The type of the value observed by the actor's logic.
+ * 	type Context = number;
+ * 	// The actor's input.
+ * 	type Input = { period?: number };
  *
- * // The type of the value observed by the actor's logic.
- * type Context = number;
- * // The actor's input.
- * type Input = { period?: number };
- *
- * // Actor logic that observes a number incremented every `input.period`
- * // milliseconds (default: 1_000).
- * const logic = fromObservable<Context, Input>(({ input, self }) => {
+ * 	// Actor logic that observes a number incremented every `input.period`
+ * 	// milliseconds (default: 1_000).
+ * 	const logic = fromObservable<Context, Input>(({ input, self }) => {
  * 	self;
  * 	// ^? ObservableActorRef<Event, Input>
  *
  * 	return interval(input.period ?? 1_000);
- * });
+ * 	});
  *
- * const actor = createActor(logic, { input: { period: 2_000 } });
- * //    ^? ObservableActorRef<Event, Input>
- * ```
+ * 	const actor = createActor(logic, { input: { period: 2_000 } });
+ * 	//    ^? ObservableActorRef<Event, Input>
+ * 	```
  *
  * @see {@link fromObservable}
  * @see {@link fromEventObservable}
@@ -70,46 +69,45 @@ export type ObservableActorLogic<
 export type ObservableActorRef<TContext> = ActorRefFromLogic<ObservableActorLogic<TContext, any>>;
 
 /**
- * Observable actor logic is described by an observable stream of values. Actors
- * created from observable logic (“observable actors”) can:
+ * Observable actor logic is described by an observable stream of values. Actors created from
+ * observable logic (“observable actors”) can:
  *
- * - Emit snapshots of the observable’s emitted value
+ * - Emit snapshots of the observable’s emitted value.
  *
  * The observable’s emitted value is used as its observable actor’s `context`.
  *
  * Sending events to observable actors will have no effect.
  *
  * @example
+ * 	```ts
+ * 	import { fromObservable, createActor } from "@rbxts/xstate";
+ * 	import { interval } from "rxjs";
  *
- * ```ts
- * import { fromObservable, createActor } from "@rbxts/xstate";
- * import { interval } from "rxjs";
+ * 	const logic = fromObservable((obj) => interval(1000));
  *
- * const logic = fromObservable(obj => interval(1000));
+ * 	const actor = createActor(logic);
  *
- * const actor = createActor(logic);
+ * 	actor.subscribe((snapshot) => {
+ * 		console.log(snapshot.context);
+ * 	});
  *
- * actor.subscribe(snapshot => {
- * 	console.log(snapshot.context);
- * });
+ * 	actor.start();
+ * 	// At every second:
+ * 	// Logs 0
+ * 	// Logs 1
+ * 	// Logs 2
+ * 	// ...
+ * 	```;
  *
- * actor.start();
- * // At every second:
- * // Logs 0
- * // Logs 1
- * // Logs 2
- * // ...
- * ```
- *
- * @param observableCreator A function that creates an observable. It receives
- *   one argument, an object with the following properties:
+ * @param observableCreator - A function that creates an observable. It receives one argument, an
+ *   object with the following properties:
  *
  *   - `input` - Data that was provided to the observable actor
  *   - `self` - The parent actor
  *   - `system` - The actor system to which the observable actor belongs
  *
- *   It should return a {@link Subscribable}, which is compatible with an RxJS
- *   Observable, although RxJS is not required to create them.
+ *   It should return a {@link Subscribable}, which is compatible with an RxJS Observable, although
+ *   RxJS is not required to create them.
  * @see {@link https://rxjs.dev} for documentation on RxJS Observable and observable creators.
  * @see {@link Subscribable} interface in XState, which is based on and compatible with RxJS Observable.
  */
@@ -198,13 +196,13 @@ export function fromObservable<
 				self: itself,
 				emit,
 			}).subscribe({
-				next: value => {
+				next: (value) => {
 					system._relay(itself, itself, {
 						type: XSTATE_OBSERVABLE_NEXT,
 						data: value,
 					});
 				},
-				error: err => {
+				error: (err) => {
 					system._relay(itself, itself, {
 						type: XSTATE_OBSERVABLE_ERROR,
 						data: err,
@@ -231,55 +229,52 @@ export function fromObservable<
 }
 
 /**
- * Creates event observable logic that listens to an observable that delivers
- * event objects.
+ * Creates event observable logic that listens to an observable that delivers event objects.
  *
  * Event observable actor logic is described by an observable stream of
- * {@link https://stately.ai/docs/transitions#event-objects | event objects}.
- * Actors created from event observable logic (“event observable actors”) can:
+ * {@link https://stately.ai/docs/transitions#event-objects | event objects}. Actors created from
+ * event observable logic (“event observable actors”) can:
  *
  * - Implicitly send events to its parent actor
- * - Emit snapshots of its emitted event objects
+ * - Emit snapshots of its emitted event objects.
  *
  * Sending events to event observable actors will have no effect.
  *
  * @example
- *
- * ```ts
- * import {
+ * 	```ts
+ * 	import {
  * 	fromEventObservable,
  * 	Subscribable,
  * 	EventObject,
  * 	createMachine,
  * 	createActor,
- * } from "@rbxts/xstate";
- * import { fromEvent } from "rxjs";
+ * 	} from "@rbxts/xstate";
+ * 	import { fromEvent } from "rxjs";
  *
- * const mouseClickLogic = fromEventObservable(
+ * 	const mouseClickLogic = fromEventObservable(
  * 	() => fromEvent(document.body, "click") as Subscribable<EventObject>,
- * );
+ * 	);
  *
- * const canvasMachine = createMachine({
+ * 	const canvasMachine = createMachine({
  * 	invoke: {
- * 		// Will send mouse `click` events to the canvas actor
- * 		src: mouseClickLogic,
+ * 	// Will send mouse `click` events to the canvas actor
+ * 	src: mouseClickLogic,
  * 	},
- * });
+ * 	});
  *
- * const canvasActor = createActor(canvasMachine);
- * canvasActor.start();
- * ```
+ * 	const canvasActor = createActor(canvasMachine);
+ * 	canvasActor.start();
+ * 	```
  *
- * @param lazyObservable A function that creates an observable that delivers
- *   event objects. It receives one argument, an object with the following
- *   properties:
+ * @param lazyObservable - A function that creates an observable that delivers event objects. It
+ *   receives one argument, an object with the following properties:
  *
  *   - `input` - Data that was provided to the event observable actor
  *   - `self` - The parent actor
  *   - `system` - The actor system to which the event observable actor belongs.
  *
- *   It should return a {@link Subscribable}, which is compatible with an RxJS
- *   Observable, although RxJS is not required to create them.
+ *   It should return a {@link Subscribable}, which is compatible with an RxJS Observable, although
+ *   RxJS is not required to create them.
  */
 export function fromEventObservable<
 	TEvent extends EventObject,
@@ -361,12 +356,12 @@ export function fromEventObservable<
 				self: itself,
 				emit,
 			}).subscribe({
-				next: value => {
+				next: (value) => {
 					if (itself._parent) {
 						system._relay(itself, itself._parent, value);
 					}
 				},
-				error: err => {
+				error: (err) => {
 					system._relay(itself, itself, {
 						type: XSTATE_OBSERVABLE_ERROR,
 						data: err,

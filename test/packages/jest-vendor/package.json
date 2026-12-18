@@ -6,19 +6,19 @@
 	"bugs": {
 		"url": "https://github.com/littensy/rbxts-jest/issues"
 	},
+	"license": "MIT",
+	"author": "littensy",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/littensy/rbxts-jest"
 	},
-	"license": "MIT",
-	"author": "littensy",
-	"main": "init.lua",
-	"types": "types.d.ts",
 	"files": [
 		"default.project.json",
 		"jest-lua.rbxm",
 		"types.d.ts"
 	],
+	"main": "init.lua",
+	"types": "types.d.ts",
 	"scripts": {},
 	"dependencies": {
 		"@rbxts/react-vendor": "*"

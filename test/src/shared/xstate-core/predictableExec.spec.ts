@@ -339,6 +339,7 @@ describe("predictableExec", () => {
 		service.subscribe({
 			complete: () => {
 				expect((service.getSnapshot() as AnyObject).value).toBe("success");
+
 				done();
 			},
 		});
@@ -395,6 +396,7 @@ describe("predictableExec", () => {
 					invoke: {
 						src: fromPromise(({ input }) => {
 							expect((input as AnyObject).updated).toBe(true);
+
 							done();
 							return Promise.resolve();
 						}),
@@ -504,6 +506,7 @@ describe("predictableExec", () => {
 		service.subscribe({
 			complete: () => {
 				expect((service.getSnapshot() as AnyObject).value).toBe("success");
+
 				done();
 			},
 		});
@@ -552,7 +555,7 @@ describe("predictableExec", () => {
 					invoke: {
 						id: "my-service",
 						src: fromCallback(({ receive }) => {
-							receive(event => {
+							receive((event) => {
 								if ((event as AnyObject).type === "MY_EVENT") {
 									done();
 								}

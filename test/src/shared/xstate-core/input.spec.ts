@@ -22,7 +22,7 @@ import { of } from "@rbxts/rx";
 
 describe("input", () => {
 	it("should create a machine with input", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			types: {} as {
@@ -46,6 +46,7 @@ describe("input", () => {
 		const machine = createMachine({
 			entry: ({ event }) => {
 				expect((event.input as AnyObject).greeting).toBe("hello");
+
 				done();
 			},
 		});
@@ -91,6 +92,7 @@ describe("input", () => {
 			entry: ({ context, event }) => {
 				expect(context.greeting).toBe("hello");
 				expect((event.input as AnyObject).greeting).toBe("hello");
+
 				done();
 			},
 		});
@@ -117,6 +119,7 @@ describe("input", () => {
 			entry: ({ context, event }) => {
 				expect(context.greeting).toBe("hello");
 				expect((event.input as AnyObject).greeting).toBe("hello");
+
 				done();
 			},
 		});
@@ -141,14 +144,14 @@ describe("input", () => {
 			input: { count: 42 },
 		}).start();
 
-		await new Promise(res => setTimeout(res, 5, undefined as never));
+		await new Promise((res) => setTimeout(res, 5, undefined as never));
 
 		expect(promiseActor.getSnapshot().output).toEqual({ count: 42 });
 	});
 
 	it("should create a transition function actor with input", () => {
 		const transitionLogic = fromTransition(
-			state => state,
+			(state) => state,
 			({ input }) => input,
 		);
 
@@ -169,9 +172,11 @@ describe("input", () => {
 			input: { count: 42 },
 		});
 
-		const sub = observableActor.subscribe(state => {
+		const sub = observableActor.subscribe((state) => {
 			if (state.context?.count !== 42) return;
+
 			expect(state.context).toEqual({ count: 42 });
+
 			done();
 			sub.unsubscribe();
 		});
@@ -182,6 +187,7 @@ describe("input", () => {
 	it("should create a callback actor with input", (_, done) => {
 		const callbackLogic = fromCallback(({ input }) => {
 			expect(input).toEqual({ count: 42 });
+
 			done();
 		});
 
@@ -191,7 +197,7 @@ describe("input", () => {
 	});
 
 	it("should provide a static inline input to the referenced actor", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const child = createMachine({
 			context: ({ input }: { input: number }) => {
@@ -223,7 +229,7 @@ describe("input", () => {
 	});
 
 	it("should provide a dynamic inline input to the referenced actor", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const child = createMachine({
 			context: ({ input }: { input: number }) => {
@@ -267,7 +273,7 @@ describe("input", () => {
 	});
 
 	it("should call the input factory with self when invoking", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			invoke: {
@@ -282,7 +288,7 @@ describe("input", () => {
 	});
 
 	it("should call the input factory with self when spawning", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{

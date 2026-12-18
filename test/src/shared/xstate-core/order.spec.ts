@@ -74,11 +74,11 @@ describe("document order", () => {
 				node as any,
 				...Object.keys(node.states)
 					.sort((a, b) => sortByOrder(node, a, b))
-					.map(key => dfs(node.states[key] as any)),
+					.map((key) => dfs(node.states[key] as any)),
 			]);
 		}
 
-		const allStateNodeOrders = dfs(machine.root).map(sn => [sn.key, sn.order]);
+		const allStateNodeOrders = dfs(machine.root).map((sn) => [sn.key, sn.order]);
 
 		expect(allStateNodeOrders).toEqual([
 			["order", 0],

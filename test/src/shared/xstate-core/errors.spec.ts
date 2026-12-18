@@ -44,16 +44,20 @@ function installGlobalOnErrorHandler(handler: (self: typeof window, ev: ErrorEve
 	const { Error: errorConstructor } = LuauPolyfill;
 	const originalErrorConstructor = errorConstructor["new" as never];
 
-	// FIXME: Prevent default doesn't do anything here?
-	// let allowed = true;
-	const errorSpy = jest.fn(message => {
+	/*
+	 * FIXME: Prevent default doesn't do anything here?
+	 * let allowed = true;
+	 */
+	const [errorSpy] = jest.fn((message) => {
 		const errorObject = errorConstructor(message);
 
 		// if (allowed) {
 		const ev = new ErrorEvent(errorObject);
 		window.dispatchEvent(ev);
-		// 	allowed = ev.defaultPrevented()
-		// }
+		/*
+		 * 	allowed = ev.defaultPrevented()
+		 * }
+		 */
 
 		return errorObject;
 	});
@@ -70,7 +74,7 @@ function installGlobalOnErrorHandler(handler: (self: typeof window, ev: ErrorEve
 
 describe("error handling", () => {
 	afterEach(() => {
-		cleanups.forEach(cleanup => cleanup());
+		cleanups.forEach((cleanup) => cleanup());
 		cleanups.clear();
 	});
 
@@ -78,7 +82,9 @@ describe("error handling", () => {
 	it("does not cause an infinite loop when an error is thrown in subscribe", (_, done) => {
 		installGlobalOnErrorHandler((_, ev) => {
 			ev.preventDefault();
+
 			expect(ev.error.message).toEqual("no_infinite_loop_when_error_is_thrown_in_subscribe");
+
 			done();
 		});
 
@@ -96,7 +102,7 @@ describe("error handling", () => {
 			},
 		});
 
-		const errorSpy = jest.fn().mockImplementation(() => {
+		const [errorSpy] = jest.fn(() => {
 			throw new Error("no_infinite_loop_when_error_is_thrown_in_subscribe");
 		});
 
@@ -109,8 +115,8 @@ describe("error handling", () => {
 		expect(errorSpy).toHaveBeenCalledTimes(1);
 	});
 
-	it.only(`doesn't crash the actor when an error is thrown in subscribe`, () => {
-		const errorSpy = jest.fn();
+	it(`doesn't crash the actor when an error is thrown in subscribe`, () => {
+		const [errorSpy] = jest.fn();
 
 		const machine = createMachine({
 			id: "machine",
@@ -138,7 +144,8 @@ describe("error handling", () => {
 			err = ev.error.message;
 		});
 
-		const subscriber = jest.fn().mockImplementationOnce(() => {
+		const [subscriber] = jest.fn();
+		subscriber.mockImplementationOnce(() => {
 			throw new Error("doesnt_crash_actor_when_error_is_thrown_in_subscribe");
 		});
 
@@ -158,15 +165,18 @@ describe("error handling", () => {
 		expect(err).toEqual("doesnt_crash_actor_when_error_is_thrown_in_subscribe");
 
 		actor.send({ type: "do" });
+
 		expect(errorSpy).toHaveBeenCalledTimes(1);
 	});
 
 	it(`doesn't notify error listener when an error is thrown in subscribe`, (_, done) => {
 		installGlobalOnErrorHandler((_, ev) => {
 			ev.preventDefault();
+
 			expect(ev.error.message).toEqual(
 				"doesnt_notify_error_listener_when_error_is_thrown_in_subscribe",
 			);
+
 			done();
 		});
 
@@ -184,10 +194,10 @@ describe("error handling", () => {
 			},
 		});
 
-		const nextSpy = jest.fn().mockImplementation(() => {
+		const [nextSpy] = jest.fn(() => {
 			throw new Error("doesnt_notify_error_listener_when_error_is_thrown_in_subscribe");
 		});
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actor = createActor(machine).start();
 
@@ -205,7 +215,9 @@ describe("error handling", () => {
 	it("unhandled sync errors thrown when starting a child actor should be reported globally", (_, done) => {
 		installGlobalOnErrorHandler((_, ev) => {
 			ev.preventDefault();
+
 			expect(ev.error.message).toEqual("unhandled_sync_error_in_actor_start");
+
 			done();
 		});
 
@@ -232,9 +244,11 @@ describe("error handling", () => {
 	it("unhandled rejection of a promise actor should be reported globally in absence of error listener", (_, done) => {
 		installGlobalOnErrorHandler((_, ev) => {
 			ev.preventDefault();
+
 			expect(ev.error.message).toEqual(
 				"unhandled_rejection_in_promise_actor_without_error_listener",
 			);
+
 			done();
 		});
 
@@ -263,7 +277,7 @@ describe("error handling", () => {
 	});
 
 	it("unhandled rejection of a promise actor should be reported to the existing error listener of its parent", async () => {
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const machine = createMachine({
 			initial: "pending",
@@ -307,7 +321,7 @@ describe("error handling", () => {
 	});
 
 	it("unhandled rejection of a promise actor should be reported to the existing error listener of its grandparent", async () => {
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const child = createMachine({
 			initial: "pending",
@@ -386,10 +400,10 @@ describe("error handling", () => {
 		createActor(machine).start();
 
 		/*
-		installGlobalOnErrorHandler((_, ev) => {
-			done(new Error());
-		});
-		*/
+		 *installGlobalOnErrorHandler((_, ev) => {
+		 *	done(new Error());
+		 *});
+		 */
 
 		setTimeout(() => {
 			done();
@@ -399,7 +413,9 @@ describe("error handling", () => {
 	it("handled sync errors thrown when starting a child actor should be reported globally when not all of its own observers come with an error listener", (_, done) => {
 		installGlobalOnErrorHandler((_, ev) => {
 			ev.preventDefault();
+
 			expect(ev.error.message).toEqual("handled_sync_error_in_actor_start");
+
 			done();
 		});
 
@@ -458,10 +474,10 @@ describe("error handling", () => {
 		actorRef.start();
 
 		/*
-		installGlobalOnErrorHandler((_, ev) => {
-			done(new Error());
-		});
-		*/
+		 *installGlobalOnErrorHandler((_, ev) => {
+		 *	done(new Error());
+		 *});
+		 */
 
 		setTimeout(() => {
 			done();
@@ -479,6 +495,7 @@ describe("error handling", () => {
 					"handled_sync_error_in_actor_start",
 					"handled_sync_error_in_actor_start",
 				]);
+
 				done();
 			}
 		});
@@ -526,7 +543,7 @@ describe("error handling", () => {
 			},
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 		actorRef.subscribe({
@@ -557,7 +574,7 @@ describe("error handling", () => {
 			},
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 		actorRef.subscribe({
@@ -597,7 +614,7 @@ describe("error handling", () => {
 			},
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 		actorRef.subscribe({
@@ -608,10 +625,10 @@ describe("error handling", () => {
 		expect(errorSpy).toHaveBeenCalledTimes(1);
 
 		/*
-		installGlobalOnErrorHandler((_, ev) => {
-			done(new Error());
-		});
-		*/
+		 *installGlobalOnErrorHandler((_, ev) => {
+		 *	done(new Error());
+		 *});
+		 */
 
 		setTimeout(() => {
 			done();
@@ -619,7 +636,7 @@ describe("error handling", () => {
 	});
 
 	it(`handled sync errors thrown when starting an actor shouldn't crash the parent`, () => {
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const machine = createMachine({
 			initial: "pending",
@@ -648,13 +665,16 @@ describe("error handling", () => {
 		expect(actorRef.getSnapshot().status).toBe("active");
 
 		actorRef.send({ type: "do" });
+
 		expect(errorSpy).toHaveBeenCalledTimes(1);
 	});
 
 	it(`unhandled sync errors thrown when starting an actor should crash the parent`, (_, done) => {
 		installGlobalOnErrorHandler((_, ev) => {
 			ev.preventDefault();
+
 			expect(ev.error.message).toEqual("unhandled_sync_error_in_actor_start");
+
 			done();
 		});
 
@@ -680,7 +700,9 @@ describe("error handling", () => {
 	it(`error thrown by the error listener should be reported globally`, (_, done) => {
 		installGlobalOnErrorHandler((_, ev) => {
 			ev.preventDefault();
+
 			expect(ev.error.message).toEqual("error_thrown_by_error_listener");
+
 			done();
 		});
 
@@ -709,9 +731,11 @@ describe("error handling", () => {
 	it(`error should be reported globally if not every observer comes with an error listener`, (_, done) => {
 		installGlobalOnErrorHandler((_, ev) => {
 			ev.preventDefault();
+
 			expect(ev.error.message).toEqual(
 				"error_thrown_when_not_every_observer_comes_with_an_error_listener",
 			);
+
 			done();
 		});
 
@@ -752,6 +776,7 @@ describe("error handling", () => {
 				].sort();
 
 				expect(sortedActual).toEqual(sortedExpected);
+
 				done();
 			}
 		});
@@ -788,7 +813,7 @@ describe("error handling", () => {
 			},
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 		actorRef.subscribe({
@@ -815,7 +840,7 @@ describe("error handling", () => {
 			}),
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 
@@ -854,7 +879,7 @@ describe("error handling", () => {
 			},
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 		actorRef.subscribe({
@@ -877,7 +902,7 @@ describe("error handling", () => {
 	});
 
 	it(`shouldn't execute deferred initial actions that come after an action that errors`, () => {
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const machine = createMachine({
 			entry: [
@@ -896,7 +921,7 @@ describe("error handling", () => {
 	});
 
 	it("should error the parent on errored initial state of a child", async () => {
-		const immediateFailure = fromTransition(_ => undefined, undefined);
+		const immediateFailure = fromTransition((_) => undefined, undefined);
 		immediateFailure.getInitialSnapshot = () => ({
 			status: "error",
 			output: undefined,
@@ -929,7 +954,7 @@ describe("error handling", () => {
 	});
 
 	it("should error when a guard throws when transitioning", () => {
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 		const machine = createMachine({
 			initial: "a",
 			states: {
@@ -995,7 +1020,7 @@ Error: error_thrown_in_guard_when_transitioning`;
 
 		actor.send({ type: "someEvent" });
 
-		await new Promise(resolve => setTimeout(resolve, 10, undefined));
+		await new Promise((resolve) => setTimeout(resolve, 10, undefined));
 
 		expect(errorThrown).toBe(true);
 
@@ -1003,7 +1028,7 @@ Error: error_thrown_in_guard_when_transitioning`;
 
 		// Send second event - should work normally without error
 
-		const event = await new Promise<AnyEventObject>(res => {
+		const event = await new Promise<AnyEventObject>((res) => {
 			actor.on("emitted", res);
 
 			actor.send({ type: "someEvent" });

@@ -8,8 +8,10 @@ import {
 	jest,
 	test,
 } from "@rbxts/jest-globals";
-// import { EMPTY, interval, of } from "rxjs";
-// import { map } from "rxjs/operators";
+/*
+ * import { EMPTY, interval, of } from "rxjs";
+ * import { map } from "rxjs/operators";
+ */
 import { forwardTo, sendParent } from "@rbxts/xstate/out/actions";
 import { assign } from "@rbxts/xstate/out/actions/assign";
 import { raise } from "@rbxts/xstate/out/actions/raise";
@@ -220,6 +222,7 @@ describe("spawning machines", () => {
 
 		const actor = createActor(parentMachine);
 		actor.start();
+
 		expect(actor.getSnapshot().value).toBe("success");
 	});
 
@@ -254,7 +257,7 @@ describe("spawning promises", () => {
 							const ref = spawn(
 								fromPromise(
 									() =>
-										new Promise<string>(res => {
+										new Promise<string>((res) => {
 											res("response");
 										}),
 								),
@@ -351,7 +354,7 @@ describe("spawning callbacks", () => {
 						callbackRef: ({ spawn }) =>
 							spawn(
 								fromCallback<{ type: "START" }>(({ sendBack, receive }) => {
-									receive(event => {
+									receive((event) => {
 										if (event.type === "START") {
 											setTimeout(() => {
 												sendBack({ type: "SEND_BACK" });
@@ -388,7 +391,7 @@ describe("spawning callbacks", () => {
 	});
 
 	it("should not deliver events sent to the parent after the callback actor gets stopped", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		let sendToParent: () => void;
 
@@ -607,15 +610,15 @@ describe.skip("spawning observables", () => {
 		const actorRef = createActor(parentMachine);
 		actorRef.start();
 
-		await waitFor(actorRef, state => state.matches("active"));
+		await waitFor(actorRef, (state) => state.matches("active"));
 
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
-		actorRef.getSnapshot().children.childActor!.subscribe(data => {
+		actorRef.getSnapshot().children.childActor!.subscribe((data) => {
 			spy(data.context);
 		});
 
-		await waitFor(actorRef, state => state.status !== "active");
+		await waitFor(actorRef, (state) => state.status !== "active");
 
 		expect(spy).toHaveBeenCalledWith(3);
 	});
@@ -661,15 +664,15 @@ describe.skip("spawning observables", () => {
 		const actorRef = createActor(parentMachine);
 		actorRef.start();
 
-		await waitFor(actorRef, state => state.matches("active"));
+		await waitFor(actorRef, (state) => state.matches("active"));
 
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
-		actorRef.getSnapshot().children.childActor!.subscribe(data => {
+		actorRef.getSnapshot().children.childActor!.subscribe((data) => {
 			spy(data);
 		});
 
-		await waitFor(actorRef, state => state.status !== "active");
+		await waitFor(actorRef, (state) => state.status !== "active");
 		spy.mockClear();
 
 		// wait for potential next event from the interval actor
@@ -683,7 +686,7 @@ describe.skip("spawning observables", () => {
 describe.skip("spawning event observables", () => {
 	it("should spawn an event observable", (_, done) => {
 		const eventObservableLogic = fromEventObservable(() =>
-			interval(10).pipe(map(val => ({ type: "COUNT", val }))),
+			interval(10).pipe(map((val) => ({ type: "COUNT", val }))),
 		);
 		const observableMachine = createMachine({
 			id: "observable",
@@ -751,7 +754,7 @@ describe.skip("spawning event observables", () => {
 			{
 				actors: {
 					interval: fromEventObservable(() =>
-						interval(10).pipe(map(val => ({ type: "COUNT", val }))),
+						interval(10).pipe(map((val) => ({ type: "COUNT", val }))),
 					),
 				},
 			},
@@ -853,8 +856,8 @@ describe("actors", () => {
 					entry: assign({
 						refs: ({ context, spawn }) => {
 							count++;
-							const c = context.items.map(item =>
-								spawn(fromPromise(() => new Promise(res => res(item)))),
+							const c = context.items.map((item) =>
+								spawn(fromPromise(() => new Promise((res) => res(item)))),
 							);
 
 							return c;
@@ -911,6 +914,7 @@ describe("actors", () => {
 			},
 		});
 		createActor(parent).start();
+
 		expect(spawnCounter).toBe(1);
 	});
 
@@ -931,8 +935,10 @@ describe("actors", () => {
 			initial: "testing",
 			context: ({ spawn }) => {
 				spawnCalled++;
+
 				// throw in case of an infinite loop
 				expect(spawnCalled).toBe(1);
+
 				return {
 					ref: spawn(anotherMachine),
 				};
@@ -950,6 +956,7 @@ describe("actors", () => {
 		});
 
 		const service = createActor(testMachine).start();
+
 		expect(service.getSnapshot().value).toEqual("done");
 	});
 
@@ -974,8 +981,8 @@ describe("actors", () => {
 	});
 
 	it("should stop multiple inline spawned actors that have no explicit ids", () => {
-		const cleanup1 = jest.fn();
-		const cleanup2 = jest.fn();
+		const [cleanup1] = jest.fn();
+		const [cleanup2] = jest.fn();
 
 		const parent = createMachine({
 			context: ({ spawn }) => ({
@@ -994,8 +1001,8 @@ describe("actors", () => {
 	});
 
 	it("should stop multiple referenced spawned actors that have no explicit ids", () => {
-		const cleanup1 = jest.fn();
-		const cleanup2 = jest.fn();
+		const [cleanup1] = jest.fn();
+		const [cleanup2] = jest.fn();
 
 		const parent = createMachine(
 			{
@@ -1050,7 +1057,7 @@ describe("actors", () => {
 			});
 
 			const countService = createActor(countMachine);
-			countService.subscribe(state => {
+			countService.subscribe((state) => {
 				if (state.context.count?.getSnapshot().context === 2) {
 					done();
 				}
@@ -1078,7 +1085,7 @@ describe("actors", () => {
 						spawn(
 							fromPromise(
 								() =>
-									new Promise<number>(res => {
+									new Promise<number>((res) => {
 										setTimeout(() => res(42));
 									}),
 							),
@@ -1311,6 +1318,7 @@ describe("actors", () => {
 			},
 		);
 		const service = createActor(parentMachine);
+
 		expect(() => {
 			service.start();
 		}).never.toThrow();
@@ -1332,6 +1340,7 @@ describe("actors", () => {
 			}),
 		});
 		const service = createActor(parentMachine);
+
 		expect(() => {
 			service.start();
 		}).never.toThrow();
@@ -1360,6 +1369,7 @@ describe("actors", () => {
 			}),
 		});
 		const service = createActor(parentMachine);
+
 		expect(() => {
 			service.start();
 		}).never.toThrow();
@@ -1706,7 +1716,7 @@ describe("actors", () => {
 	});
 
 	it("should be possible to pass `self` as input to a child machine from within the context factory", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const child = createMachine({
 			types: {} as {
@@ -1743,6 +1753,7 @@ describe("actors", () => {
 
 	it("catches errors from spawned promise actors", () => {
 		expect.assertions(1);
+
 		const machine = createMachine({
 			on: {
 				event: {
@@ -1759,7 +1770,7 @@ describe("actors", () => {
 
 		const actor = createActor(machine);
 		actor.subscribe({
-			error: err => {
+			error: (err) => {
 				expect((err as Error).message).toBe("uh oh");
 			},
 		});
@@ -1768,7 +1779,7 @@ describe("actors", () => {
 	});
 
 	it("same-position invokes should not leak between machines", async () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const sharedActors = {};
 

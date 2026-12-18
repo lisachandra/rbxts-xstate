@@ -9,7 +9,9 @@ import {
 	test,
 } from "@rbxts/jest-globals";
 import { createMachine, assign, fromPromise, Snapshot, InspectionEvent } from "@rbxts/xstate";
-import numberToString from "@rbxts/xstate/out/utils/polyfill/numberToString";
+import * as numberToStringModule from "@rbxts/xstate/out/utils/polyfill/numberToString";
+
+const numberToString = numberToStringModule as unknown as (num: number, base?: number) => string;
 import { screen, render, waitFor } from "@rbxts/react-testing-library";
 import { useSelector, createActorContext, shallowEqual } from "@rbxts/xstate-react";
 import * as React from "@rbxts/react";
@@ -27,7 +29,7 @@ describe("createActorContext", () => {
 		const SomeContext = createActorContext(someMachine);
 
 		const Component = () => {
-			const value = SomeContext.useSelector(state => state.value as string);
+			const value = SomeContext.useSelector((state) => state.value as string);
 
 			return <textlabel Tag="data-testid=value" Text={value}></textlabel>;
 		};
@@ -62,7 +64,7 @@ describe("createActorContext", () => {
 
 		const Component = () => {
 			const actorRef = SomeContext.useActorRef();
-			const state = SomeContext.useSelector(s => s);
+			const state = SomeContext.useSelector((s) => s);
 
 			return (
 				<frame>
@@ -133,7 +135,7 @@ describe("createActorContext", () => {
 
 		const Component = () => {
 			const actor = SomeContext.useActorRef();
-			const value = SomeContext.useSelector(state => state.context.obj, shallowEqual);
+			const value = SomeContext.useSelector((state) => state.context.obj, shallowEqual);
 
 			rerenders += 1;
 
@@ -190,7 +192,7 @@ describe("createActorContext", () => {
 
 		const Component = () => {
 			const actor = SomeContext.useActorRef();
-			const value = useSelector(actor, state => state.value);
+			const value = useSelector(actor, (state) => state.value);
 
 			return <textlabel Tag="data-testid=value" Text={value as string}></textlabel>;
 		};
@@ -218,7 +220,7 @@ describe("createActorContext", () => {
 
 		const Component = () => {
 			const actor = SomeContext.useActorRef();
-			const count = useSelector(actor, state => state.context.count);
+			const count = useSelector(actor, (state) => state.context.count);
 
 			return <textlabel Tag="data-testid=value" Text={`${count}`}></textlabel>;
 		};
@@ -257,7 +259,7 @@ describe("createActorContext", () => {
 		const SomeContext = createActorContext(createMachine({}));
 
 		const App = () => {
-			SomeContext.useSelector(a => a);
+			SomeContext.useSelector((a) => a);
 			return <></>;
 		};
 
@@ -277,7 +279,7 @@ describe("createActorContext", () => {
 				},
 			},
 		});
-		const stubFn = jest.fn();
+		const [stubFn] = jest.fn();
 		const SomeContext = createActorContext(someMachine);
 
 		const Component = () => {
@@ -307,7 +309,7 @@ describe("createActorContext", () => {
 		const PromiseContext = createActorContext(fromPromise(() => Promise.resolve(42)));
 
 		const Component = () => {
-			const value = PromiseContext.useSelector(data => data);
+			const value = PromiseContext.useSelector((data) => data);
 
 			return <textlabel Tag="data-testid=value" Text={`${value.output}`}></textlabel>;
 		};
@@ -336,12 +338,12 @@ describe("createActorContext", () => {
 				},
 			},
 		});
-		const stubFn = jest.fn();
+		const [stubFn] = jest.fn();
 		const SomeContext = createActorContext(someMachine);
 
 		const Component = () => {
 			const ref = SomeContext.useActorRef();
-			const count = SomeContext.useSelector(state => state.context.count);
+			const count = SomeContext.useSelector((state) => state.context.count);
 			return (
 				<frame>
 					<textlabel Tag="data-testid=count" Text={`${count}`}></textlabel>
@@ -371,6 +373,7 @@ describe("createActorContext", () => {
 		render(<App />);
 
 		expect((screen.getByTestId("count") as TextLabel).Text).toBe("0");
+
 		fireClickEvent(screen.getByTestId("button") as TextButton);
 
 		expect((screen.getByTestId("count") as TextLabel).Text).toBe("1");
@@ -397,7 +400,7 @@ describe("createActorContext", () => {
 
 		const Component = () => {
 			const actorRef = SomeContext.useActorRef();
-			const state = SomeContext.useSelector(state => state);
+			const state = SomeContext.useSelector((state) => state);
 
 			persistedState = actorRef.getPersistedSnapshot();
 
@@ -456,7 +459,7 @@ describe("createActorContext", () => {
 		);
 
 		const Component = () => {
-			const doubled = SomeContext.useSelector(state => state.context.doubled);
+			const doubled = SomeContext.useSelector((state) => state.context.doubled);
 
 			return <textlabel Tag="data-testid=value" Text={`${doubled}`}></textlabel>;
 		};
@@ -485,14 +488,14 @@ describe("createActorContext", () => {
 				context: ({ input }) => ({ count: input }),
 			}),
 			{
-				inspect: ev => {
+				inspect: (ev) => {
 					events.push(ev);
 				},
 			},
 		);
 
 		const Component = () => {
-			const count = SomeContext.useSelector(state => state.context.count);
+			const count = SomeContext.useSelector((state) => state.context.count);
 
 			return <textlabel Tag="data-testid=value" Text={`${count}`}></textlabel>;
 		};

@@ -2,6 +2,109 @@ packages:
     - packages/*
     - publish
     - test
+
+allowBuilds:
+    esbuild: true
+
+autoInstallPeers: true
+
+catalog:
+    "@changesets/changelog-github": 0.6.0
+    "@changesets/cli": 2.31.0
+    "@commitlint/cli": 20.5.3
+    "@commitlint/config-conventional": 20.5.3
+    "@commitlint/prompt-cli": 20.5.3
+    "@commitlint/types": 20.5.0
+    "@isentinel/eslint-config": 6.2.0
+    "@isentinel/jest-roblox": https://github.com/lisachandra/jest-roblox-cli/releases/download/v0.4.12-fork.1/isentinel-jest-roblox-0.4.12-fork.1.tgz
+    "@isentinel/tsconfig": 1.2.0
+    "@lisachandra/sandcastle": 0.2.0
+    "@lisachandra/types": 0.1.1
+    "@rbxts/compiler-types": latest
+    "@rbxts/dom-testing-library": 8.14.0-rc.3
+    "@rbxts/jest": 3.16.0-ts.1
+    "@rbxts/jest-globals": 3.16.0-ts.1
+    "@rbxts/luau-polyfill": latest
+    "@rbxts/react": 17.2.3
+    "@rbxts/react-roblox": 17.2.3
+    "@rbxts/react-roblox-fire": 0.1.0
+    "@rbxts/react-testing-library": 12.1.5-rc.3
+    "@rbxts/react-vendor": 17.2.3
+    "@rbxts/regexp": 0.2.1-ts.4
+    "@rbxts/rx": 7.8.2-rc.1
+    "@rbxts/services": latest
+    "@rbxts/types": latest
+    "@rbxts/use-sync-external-store": 1.0.0
+    "@rbxts/whatwg-abort-controller": 3.0.0-rc.3
+    "@rbxts/whatwg-event-target": 6.0.2-rc.3
+    "@types/node": 24.19.2
+    "@typescript-eslint/eslint-plugin": 8.65.0
+    eslint-plugin-jest-extended: 3.0.1
+    eslint-plugin-react-jsx: 5.16.1
+    eslint-plugin-react-naming-convention: 5.16.1
+    eslint-plugin-react-x: 5.16.1
+    eslint-plugin-jest: 29.15.4
+    husky: 9.1.7
+    io-serve: 1.1.2
+    jiti: 2.6.1
+    oxfmt: 0.74.0
+    oxlint: 1.89.0
+    oxlint-tsgolint: 0.25.0
+    rbxts-transformer-flamework: 1.3.2
+    rbxts-transformer-xstate: 1.0.0
+    shx: 0.4.0
+    tsx: 4.23.15
+    typescript: 6.0.3
+
+catalogMode: prefer
+
+cleanupUnusedCatalogs: true
+
+configDependencies:
+    "@pnpm/plugin-trusted-deps": 0.2.2+sha512-+ZupiXKJhW2fbSilfyRp+wrAY54MKg+c0JWSFGdeb/y9bUoYN5u4XLOZ0Txk7O2bBa6NMhWrX5mwmsHP3/nm9Q==
+
+ignoreWorkspaceRootCheck: true
+
+minimumReleaseAgeExclude:
+    - "@isentinel/eslint-config@6.0.0-beta.11"
+    - "@lisachandra/sandcastle@0.2.0"
+    - "@lisachandra/types@0.1.0 || 0.1.1"
+
+onlyBuiltDependencies:
+    - unrs-resolver
+
 overrides:
-    typescript: $typescript
-    roblox-ts@3.0.0>typescript: =5.5.3
+    eslint-plugin-arrow-return-style-x>@typescript-eslint/utils: 8.72.0
+
+patchedDependencies:
+    "@isentinel/jest-roblox@0.4.12-fork.1": patches/@isentinel__jest-roblox@0.4.12-fork.1.patch
+    "@rbxts-js/expect@3.16.0-ts.1": patches/@rbxts-js__expect@3.16.0-ts.1.patch
+    "@rbxts-js/jest-mock@3.16.0-ts.1": patches/@rbxts-js__jest-mock@3.16.0-ts.1.patch
+    "@rbxts-js/jest-runner@3.16.0-ts.1": patches/@rbxts-js__jest-runner@3.16.0-ts.1.patch
+    "@rbxts-js/jest-runtime@3.16.0-ts.1": patches/@rbxts-js__jest-runtime@3.16.0-ts.1.patch
+    "@rbxts/compiler-types": patches/@rbxts__compiler-types@3.0.0-types.0.patch
+    "@rbxts/jest-globals@3.16.0-ts.1": patches/@rbxts__jest-globals@3.16.0-ts.1.patch
+    "@rbxts/react-vendor@17.2.3": patches/@rbxts__react-vendor@17.2.3.patch
+    rbxts-transformer-flamework: patches/rbxts-transformer-flamework.patch
+
+publicHoistPattern:
+    - "*@rbxts*"
+    - "*@lisachandra*"
+    - "*@flamework*"
+    - "*@rbxts-js*"
+    - "*eslint*"
+
+saveExact: true
+
+shellEmulator: true
+
+trustPolicy: no-downgrade
+
+trustPolicyExclude:
+    - eslint-config-prettier@9.1.2
+    - semver@5.7.2
+    - chokidar@4.0.3
+
+updateConfig:
+    ignoreDependencies:
+        - "@types/node"

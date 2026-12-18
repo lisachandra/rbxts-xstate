@@ -32,7 +32,7 @@ import { JSON } from "@rbxts/xstate/out/utils/polyfill/json";
 import RegExp from "@rbxts/regexp";
 
 function getPathsSnapshot(paths: Array<StatePath<Snapshot<unknown>, EventObject>>) {
-	return paths.map(path => getPathSnapshot(path));
+	return paths.map((path) => getPathSnapshot(path));
 }
 
 function getPathSnapshot(path: StatePath<Snapshot<unknown>, any>): {
@@ -45,7 +45,7 @@ function getPathSnapshot(path: StatePath<Snapshot<unknown>, any>): {
 			: "context" in path.state
 				? path.state.context
 				: path.state,
-		steps: path.steps.map(step => ({
+		steps: path.steps.map((step) => ({
 			state: isMachineSnapshot(step.state)
 				? step.state.value
 				: "context" in step.state
@@ -178,8 +178,9 @@ describe("@xstate/graph", () => {
 	describe("getStateNodes()", () => {
 		it("should return an array of all nodes", () => {
 			const nodes = getStateNodes(lightMachine);
-			expect(nodes.every(node => node instanceof StateNode)).toBe(true);
-			expect(nodes.map(node => node.id).sort()).toEqual([
+
+			expect(nodes.every((node) => node instanceof StateNode)).toBe(true);
+			expect(nodes.map((node) => node.id).sort()).toEqual([
 				"light.green",
 				"light.red",
 				"light.red.flashing",
@@ -192,8 +193,9 @@ describe("@xstate/graph", () => {
 
 		it("should return an array of all nodes (parallel)", () => {
 			const nodes = getStateNodes(parallelMachine);
-			expect(nodes.every(node => node instanceof StateNode)).toBe(true);
-			expect(nodes.map(node => node.id).sort()).toEqual([
+
+			expect(nodes.every((node) => node instanceof StateNode)).toBe(true);
+			expect(nodes.map((node) => node.id).sort()).toEqual([
 				"p.a",
 				"p.a.a1",
 				"p.a.a2",
@@ -215,6 +217,7 @@ describe("@xstate/graph", () => {
 
 		it("should return a mapping of shortest paths to all states (parallel)", () => {
 			const paths = getShortestPaths(parallelMachine);
+
 			expect(getPathsSnapshot(paths)).toMatchSnapshot("shortest paths parallel");
 		});
 
@@ -222,7 +225,7 @@ describe("@xstate/graph", () => {
 			const shortestPaths = getShortestPaths(lightMachine);
 
 			expect(
-				shortestPaths.find(path =>
+				shortestPaths.find((path) =>
 					path.state.matches(
 						lightMachine.getInitialSnapshot(createMockActorScope()).value,
 					),
@@ -286,7 +289,7 @@ describe("@xstate/graph", () => {
 			const paths = getSimplePaths(lightMachine);
 
 			// Multiple different ways to get to flashing (from any other state)
-			expect(paths.map(path => path.state.value)).toEqual([
+			expect(paths.map((path) => path.state.value)).toEqual([
 				"green",
 				"yellow",
 				{
@@ -329,7 +332,7 @@ describe("@xstate/graph", () => {
 		it("should return a mapping of simple paths to all states (parallel)", () => {
 			const paths = getSimplePaths(parallelMachine);
 
-			expect(paths.map(p => p.state.value)).toEqual([
+			expect(paths.map((p) => p.state.value)).toEqual([
 				{
 					a: "a1",
 					b: "b1",
@@ -361,28 +364,28 @@ describe("@xstate/graph", () => {
 
 			const paths = getSimplePaths(machine);
 
-			expect(paths.map(p => p.state.value)).toEqual(["a", "b", "b"]);
+			expect(paths.map((p) => p.state.value)).toEqual(["a", "b", "b"]);
 			expect(getPathsSnapshot(paths)).toMatchSnapshot("simple paths equal transitions");
 		});
 
 		it("should return a single-length path for the initial state", () => {
 			expect(
-				getSimplePaths(lightMachine).find(p =>
+				getSimplePaths(lightMachine).find((p) =>
 					p.state.matches(lightMachine.getInitialSnapshot(createMockActorScope()).value),
 				),
 			).toBeDefined();
 			expect(
-				getSimplePaths(lightMachine).find(p =>
+				getSimplePaths(lightMachine).find((p) =>
 					p.state.matches(lightMachine.getInitialSnapshot(createMockActorScope()).value),
 				)!.steps,
 			).toHaveLength(1);
 			expect(
-				getSimplePaths(equivMachine).find(p =>
+				getSimplePaths(equivMachine).find((p) =>
 					p.state.matches(equivMachine.getInitialSnapshot(createMockActorScope()).value),
 				)!,
 			).toBeDefined();
 			expect(
-				getSimplePaths(equivMachine).find(p =>
+				getSimplePaths(equivMachine).find((p) =>
 					p.state.matches(equivMachine.getInitialSnapshot(createMockActorScope()).value),
 				)!.steps,
 			).toHaveLength(1);
@@ -425,7 +428,7 @@ describe("@xstate/graph", () => {
 				events: [{ type: "INC", value: 1 } as const],
 			});
 
-			expect(paths.map(p => p.state.value)).toEqual(["start", "start", "start", "finish"]);
+			expect(paths.map((p) => p.state.value)).toEqual(["start", "start", "start", "finish"]);
 			expect(getPathsSnapshot(paths)).toMatchSnapshot("simple paths context");
 		});
 	});
@@ -552,10 +555,10 @@ describe("filtering", () => {
 
 		const shortestPaths = getShortestPaths(machine, {
 			events: [{ type: "INC" }],
-			stopWhen: state => state.context.count === 5,
+			stopWhen: (state) => state.context.count === 5,
 		});
 
-		expect(shortestPaths.map(p => p.state.context)).toEqual([
+		expect(shortestPaths.map((p) => p.state.context)).toEqual([
 			{
 				count: 0,
 			},
@@ -602,15 +605,17 @@ it("should provide previous state for serializeState()", () => {
 		},
 	});
 
-	// Should be [1, 4]:
-	// 1 (a)
-	// 4 (a -> b -> c -> a)
+	/*
+	 * Should be [1, 4]:
+	 * 1 (a)
+	 * 4 (a -> b -> c -> a)
+	 */
 	expect(
-		shortestPaths.filter(path => path.state.matches("a")).map(path => path.steps.size()),
+		shortestPaths.filter((path) => path.state.matches("a")).map((path) => path.steps.size()),
 	).toEqual([1, 4]);
 });
 
-it.each([getShortestPaths, getSimplePaths])("from-state can be specified", pathGetter => {
+it.each([getShortestPaths, getSimplePaths])("from-state can be specified", (pathGetter) => {
 	const machine = createMachine({
 		initial: "a",
 		states: {
@@ -630,12 +635,14 @@ it.each([getShortestPaths, getSimplePaths])("from-state can be specified", pathG
 		fromState: machine.resolveState({ value: "b" }),
 	});
 
-	// Instead of taking 2 steps to reach state 'b' (A, B),
-	// there should exist a path that takes 1 step
-	expect(paths.find(path => path.state.matches("b") && path.steps.size() === 1)).toBeTruthy();
+	/*
+	 * Instead of taking 2 steps to reach state 'b' (A, B),
+	 * there should exist a path that takes 1 step
+	 */
+	expect(paths.find((path) => path.state.matches("b") && path.steps.size() === 1)).toBeTruthy();
 
 	// Instead of starting at state 'a', it should take > 0 steps to reach 'a'
-	expect(paths.find(path => path.state.matches("a") && path.steps.size() > 0)).toBeTruthy();
+	expect(paths.find((path) => path.state.matches("a") && path.steps.size() > 0)).toBeTruthy();
 });
 
 describe("joinPaths()", () => {
@@ -665,7 +672,7 @@ describe("joinPaths()", () => {
 
 		const pathToBAndC = joinPaths(pathToB, pathToC);
 
-		expect(pathToBAndC.steps.map(step => step.event.type)).toEqual([
+		expect(pathToBAndC.steps.map((step) => step.event.type)).toEqual([
 			"xstate.init",
 			"NEXT",
 			"TO_C",

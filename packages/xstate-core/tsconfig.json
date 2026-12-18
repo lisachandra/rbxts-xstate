@@ -1,11 +1,8 @@
 {
-	"extends": "../../tsconfig.options.json",
+	"extends": "../../tsconfig.json",
 	"compilerOptions": {
-		"tsBuildInfoFile": "out/tsconfig.tsbuildinfo",
-		"typeRoots": ["node_modules/@rbxts", "src/types"],
-		"baseUrl": "src",
-		"rootDir": "src",
-		"outDir": "out"
-	},
-	"exclude": ["out"]
+		"paths": {
+			"*": ["./src/*"]
+		}
+	}
 }

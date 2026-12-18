@@ -97,7 +97,7 @@ describe("useMachine", () => {
 		}
 
 		function Element({ myActor }: Props) {
-			const current = useSelector(myActor, state => state);
+			const current = useSelector(myActor, (state) => state);
 			const bar: number = current.context.bar;
 
 			// @ts-expect-error

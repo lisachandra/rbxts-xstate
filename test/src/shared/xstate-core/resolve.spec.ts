@@ -76,6 +76,7 @@ describe("resolve()", () => {
 			flatParallelMachine.root,
 			unresolvedStateValue,
 		);
+
 		expect(resolvedStateValue).toEqual({
 			p1: { s1: { p2: { s3: "s3.1", s4: {} } }, s2: { p4: { s7: {}, s8: {} } } },
 		});

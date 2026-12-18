@@ -13,9 +13,11 @@ export function getCandidates<TEvent extends EventObject>(
 		stateNode.transitions.get(receivedEventType) ||
 		Array.flatMap(
 			Array.sort(
-				Object.keys(stateNode.transitions).filter(eventDescriptor => {
-					// check if transition is a wildcard transition,
-					// which matches any non-transient events
+				Object.keys(stateNode.transitions).filter((eventDescriptor) => {
+					/*
+					 * check if transition is a wildcard transition,
+					 * which matches any non-transient events
+					 */
 					if (eventDescriptor === WILDCARD) {
 						return true;
 					}
@@ -58,7 +60,7 @@ export function getCandidates<TEvent extends EventObject>(
 				}),
 				(a, b) => b.size() - a.size(),
 			),
-			key => stateNode.transitions.get(key)!,
+			(key) => stateNode.transitions.get(key)!,
 		);
 
 	return candidates;

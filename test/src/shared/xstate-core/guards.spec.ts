@@ -101,12 +101,14 @@ describe("guard conditions", () => {
 			input: { elapsed: 50 },
 		}).start();
 		actorRef1.send({ type: "TIMER" });
+
 		expect(actorRef1.getSnapshot().value).toEqual("green");
 
 		const actorRef2 = createActor(lightMachine, {
 			input: { elapsed: 120 },
 		}).start();
 		actorRef2.send({ type: "TIMER" });
+
 		expect(actorRef2.getSnapshot().value).toEqual("yellow");
 	});
 
@@ -116,6 +118,7 @@ describe("guard conditions", () => {
 			type: "EMERGENCY",
 			isEmergency: true,
 		});
+
 		expect(actorRef.getSnapshot().value).toEqual("red");
 	});
 
@@ -124,6 +127,7 @@ describe("guard conditions", () => {
 		actorRef.send({
 			type: "EMERGENCY",
 		});
+
 		expect(actorRef.getSnapshot().value).toEqual("green");
 	});
 
@@ -170,10 +174,13 @@ describe("guard conditions", () => {
 		actorRef.send({
 			type: "TIMER",
 		});
+
 		expect(actorRef.getSnapshot().value).toEqual("yellow");
+
 		actorRef.send({
 			type: "TIMER",
 		});
+
 		expect(actorRef.getSnapshot().value).toEqual("red");
 	});
 
@@ -184,10 +191,13 @@ describe("guard conditions", () => {
 		actorRef.send({
 			type: "TIMER",
 		});
+
 		expect(actorRef.getSnapshot().value).toEqual("yellow");
+
 		actorRef.send({
 			type: "TIMER_COND_OBJ",
 		});
+
 		expect(actorRef.getSnapshot().value).toEqual("red");
 	});
 
@@ -259,7 +269,7 @@ describe("guard conditions", () => {
 			},
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 		actorRef.subscribe({
@@ -491,7 +501,7 @@ describe("custom guards", () => {
 	});
 
 	it("should provide the undefined params if a guard was configured using a string", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -518,7 +528,7 @@ describe("custom guards", () => {
 	});
 
 	it("should provide the guard with resolved params when they are dynamic", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -547,7 +557,7 @@ describe("custom guards", () => {
 	});
 
 	it("should resolve dynamic params using context value", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -582,7 +592,7 @@ describe("custom guards", () => {
 	});
 
 	it("should resolve dynamic params using event value", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -615,7 +625,7 @@ describe("custom guards", () => {
 	});
 
 	it("should call a referenced `not` guard that embeds an inline function guard with undefined params", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -649,7 +659,7 @@ describe("custom guards", () => {
 	});
 
 	it("should call a string guard referenced by referenced `not` with undefined params", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -681,7 +691,7 @@ describe("custom guards", () => {
 	});
 
 	it("should call an object guard referenced by referenced `not` with its own params", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -716,7 +726,7 @@ describe("custom guards", () => {
 	});
 
 	it("should call an inline function guard embedded in referenced `and` with undefined params", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -751,7 +761,7 @@ describe("custom guards", () => {
 	});
 
 	it("should call a string guard referenced by referenced `and` with undefined params", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -783,7 +793,7 @@ describe("custom guards", () => {
 	});
 
 	it("should call an object guard referenced by referenced `and` with its own params", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -823,7 +833,7 @@ describe("custom guards", () => {
 
 describe("referencing guards", () => {
 	it("guard should be checked when referenced by a string", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine(
 			{
 				on: {
@@ -851,7 +861,7 @@ describe("referencing guards", () => {
 	});
 
 	it("guard should be checked when referenced by a parametrized guard object", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine(
 			{
 				on: {
@@ -894,7 +904,7 @@ describe("referencing guards", () => {
 			},
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 		actorRef.subscribe({
@@ -1187,7 +1197,7 @@ describe("not() guard", () => {
 	});
 
 	it("should evaluate dynamic params of the referenced guard", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -1354,7 +1364,7 @@ describe("and() guard", () => {
 	});
 
 	it("should evaluate dynamic params of the referenced guard", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -1525,7 +1535,7 @@ describe("or() guard", () => {
 	});
 
 	it("should evaluate dynamic params of the referenced guard", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{

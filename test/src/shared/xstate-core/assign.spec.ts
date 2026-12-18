@@ -359,6 +359,7 @@ describe("assign meta", () => {
 				actions: {
 					inc: assign(({ context }, params) => {
 						expect(params).toEqual({ value: 5 });
+
 						done();
 						return context;
 					}),

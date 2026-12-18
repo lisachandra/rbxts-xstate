@@ -59,21 +59,27 @@ function executeStop(actorScope: AnyActorScope, actorRef: AnyActorRef | 0 | unde
 		return;
 	}
 
-	// we need to eagerly unregister it here so a new actor with the same systemId can be registered immediately
-	// since we defer actual stopping of the actor but we don't defer actor creations (and we can't do that)
-	// this could throw on `systemId` collision, for example, when dealing with reentering transitions
+	/*
+	 * we need to eagerly unregister it here so a new actor with the same systemId can be registered immediately
+	 * since we defer actual stopping of the actor but we don't defer actor creations (and we can't do that)
+	 * this could throw on `systemId` collision, for example, when dealing with reentering transitions
+	 */
 	actorScope.system._unregister(actorRef);
 
-	// this allows us to prevent an actor from being started if it gets stopped within the same macrostep
-	// this can happen, for example, when the invoking state is being exited immediately by an always transition
+	/*
+	 * this allows us to prevent an actor from being started if it gets stopped within the same macrostep
+	 * this can happen, for example, when the invoking state is being exited immediately by an always transition
+	 */
 	if (actorRef._processingStatus !== ProcessingStatus.Running) {
 		actorScope.stopChild(actorRef);
 		return;
 	}
-	// stopping a child enqueues a stop event in the child actor's mailbox
-	// we need for all of the already enqueued events to be processed before we stop the child
-	// the parent itself might want to send some events to a child (for example from exit actions on the invoking state)
-	// and we don't want to ignore those events
+	/*
+	 * stopping a child enqueues a stop event in the child actor's mailbox
+	 * we need for all of the already enqueued events to be processed before we stop the child
+	 * the parent itself might want to send some events to a child (for example from exit actions on the invoking state)
+	 * and we don't want to ignore those events
+	 */
 	actorScope.defer(() => {
 		actorScope.stopChild(actorRef);
 	});
@@ -91,7 +97,7 @@ export interface StopAction<
 /**
  * Stops a child actor.
  *
- * @param actorRef The actor to stop.
+ * @param actorRef - The actor to stop.
  */
 export function stopChild<
 	TContext extends MachineContext,
@@ -121,7 +127,7 @@ export function stopChild<
 /**
  * Stops a child actor.
  *
- * @deprecated Use `stopChild(...)` instead
+ * @deprecated Use `stopChild(...)` instead.
  * @alias
  */
 export const stop = stopChild;

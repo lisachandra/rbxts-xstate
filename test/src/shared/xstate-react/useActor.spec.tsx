@@ -107,7 +107,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 		persistedState?: Snapshot<unknown>;
 	}> = ({
 		onFetch = () => {
-			return new Promise(res => res("some data"));
+			return new Promise((res) => res("some data"));
 		},
 		persistedState,
 	}) => {
@@ -126,7 +126,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 			case "idle":
 				return (
 					<textbutton
-						Event={{ Activated: _ => send({ type: "FETCH" }) }}
+						Event={{ Activated: (_) => send({ type: "FETCH" }) }}
 						Text="Fetch"
 					></textbutton>
 				);
@@ -146,26 +146,30 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 
 	it("should work with the useActor hook", async () => {
 		render(
-			<Fetcher onFetch={() => new Promise(res => setTimeout(() => res("fake data"), 100))} />,
+			<Fetcher
+				onFetch={() => new Promise((res) => setTimeout(() => res("fake data"), 100))}
+			/>,
 		);
 		const button: TextButton = screen.getByText("Fetch");
 		fireClickEvent(button);
 		screen.getByText("Loading...");
 		await screen.findByText("Success! Data:");
 		const dataEl: TextLabel = screen.getByTestId("data");
+
 		expect(dataEl.Text).toBe("fake data");
 	});
 
 	it("should work with the useActor hook (rehydrated state)", async () => {
 		render(
 			<Fetcher
-				onFetch={() => new Promise(res => res("fake data"))}
+				onFetch={() => new Promise((res) => res("fake data"))}
 				persistedState={persistedSuccessFetchState}
 			/>,
 		);
 
 		await screen.findByText("Success! Data:");
 		const dataEl: TextLabel = screen.getByTestId("data");
+
 		expect(dataEl.Text).toBe("persisted data");
 	});
 
@@ -175,13 +179,14 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 		) as never;
 		render(
 			<Fetcher
-				onFetch={() => new Promise(res => res("fake data"))}
+				onFetch={() => new Promise((res) => res("fake data"))}
 				persistedState={persistedFetchStateConfig}
 			/>,
 		);
 
 		await screen.findByText("Success! Data:");
 		const dataEl: TextLabel = screen.getByTestId("data");
+
 		expect(dataEl.Text).toBe("persisted data");
 	});
 
@@ -243,7 +248,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 						ref: ({ spawn }) =>
 							spawn(
 								fromPromise(() => {
-									return new Promise(res => res(42));
+									return new Promise((res) => res(42));
 								}),
 								{ id: "my-promise" },
 							),
@@ -301,6 +306,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 						setLatest: assign({
 							latest: () => {
 								expect(ext).toBe(2);
+
 								done();
 								return ext;
 							},
@@ -314,7 +320,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 					<textbutton
 						Tag="data-testid=extbutton"
 						Event={{
-							Activated: _ => {
+							Activated: (_) => {
 								setExt(2);
 							},
 						}}
@@ -322,7 +328,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 					<textbutton
 						Tag="data-testid=button"
 						Event={{
-							Activated: _ => {
+							Activated: (_) => {
 								send({ type: "SET_LATEST" });
 							},
 						}}
@@ -368,6 +374,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 						setLatest: assign({
 							latest: () => {
 								expect(ext).toBe(2);
+
 								done();
 								return ext;
 							},
@@ -381,7 +388,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 					<textbutton
 						Tag="data-testid=extbutton"
 						Event={{
-							Activated: _ => {
+							Activated: (_) => {
 								setExt(2);
 							},
 						}}
@@ -389,7 +396,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 					<textbutton
 						Tag="data-testid=button"
 						Event={{
-							Activated: _ => {
+							Activated: (_) => {
 								send({ type: "NEXT" });
 							},
 						}}
@@ -428,6 +435,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 
 			const doAction = React.useCallback(() => {
 				expect(ext).toBeTruthy();
+
 				done();
 			}, [ext]);
 
@@ -444,7 +452,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 					<textbutton
 						Tag="data-testid=extbutton"
 						Event={{
-							Activated: _ => {
+							Activated: (_) => {
 								setExt(true);
 							},
 						}}
@@ -452,7 +460,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 					<textbutton
 						Tag="data-testid=button"
 						Event={{
-							Activated: _ => {
+							Activated: (_) => {
 								send({ type: "TOGGLE" });
 							},
 						}}
@@ -849,8 +857,10 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 		});
 
 		const ChildTest: React.FC<{ send: any }> = ({ send }) => {
-			// This will send an event to the parent service
-			// BEFORE the service is ready.
+			/*
+			 * This will send an event to the parent service
+			 * BEFORE the service is ready.
+			 */
 			React.useLayoutEffect(() => {
 				(send as Callback)({ type: "FINISH" });
 			}, []);
@@ -917,7 +927,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 
 		const Test = () => {
 			const [state] = useActor(machine);
-			const childState = useSelector(state.children.test!, s => s);
+			const childState = useSelector(state.children.test!, (s) => s);
 
 			expect(childState.context.value).toBe(42);
 
@@ -1019,7 +1029,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 	});
 
 	it("should deliver messages sent from an effect to an actor registered in the system", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const m = createMachine({
 			invoke: {
 				systemId: "child",
@@ -1051,7 +1061,7 @@ describeEachReactMode("useActor (%s)", ({ suiteKey, render }) => {
 	it("should work with `onSnapshot`", () => {
 		const subject = new BehaviorSubjectStub(0);
 
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			invoke: [

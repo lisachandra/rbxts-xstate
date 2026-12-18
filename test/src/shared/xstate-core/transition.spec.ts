@@ -38,9 +38,9 @@ import { resolveReferencedActor } from "@rbxts/xstate/out/utils/misc/resolveRefe
 
 describe("transition function", () => {
 	it("should capture actions", () => {
-		const actionWithParams = jest.fn();
-		const actionWithDynamicParams = jest.fn();
-		const stringAction = jest.fn();
+		const [actionWithParams] = jest.fn();
+		const [actionWithDynamicParams] = jest.fn();
+		const [stringAction] = jest.fn();
 
 		const machine = setup({
 			types: {
@@ -101,7 +101,7 @@ describe("transition function", () => {
 	});
 
 	it("should not execute a referenced serialized action", () => {
-		const foo = jest.fn();
+		const [foo] = jest.fn();
 
 		const machine = setup({
 			actions: {
@@ -120,7 +120,7 @@ describe("transition function", () => {
 	it("should capture enqueued actions", () => {
 		const machine = createMachine({
 			entry: [
-				enqueueActions(x => {
+				enqueueActions((x) => {
 					x.enqueue("stringAction");
 					x.enqueue({ type: "objectAction" });
 				}),
@@ -345,8 +345,11 @@ describe("transition function", () => {
 
 		const [init] = initialTransition(logic);
 		const [s1] = transition(logic, init, { type: "next" });
+
 		expect(s1.context.count).toEqual(1);
+
 		const [s2] = transition(logic, s1, { type: "next" });
+
 		expect(s2.context.count).toEqual(2);
 	});
 
@@ -379,7 +382,7 @@ describe("transition function", () => {
 	});
 
 	it("should not execute entry actions", () => {
-		const fn = jest.fn();
+		const [fn] = jest.fn();
 
 		const machine = createMachine({
 			initial: "a",
@@ -396,7 +399,7 @@ describe("transition function", () => {
 	});
 
 	it("should not execute transition actions", () => {
-		const fn = jest.fn();
+		const [fn] = jest.fn();
 
 		const machine = createMachine({
 			initial: "a",
@@ -451,7 +454,7 @@ describe("transition function", () => {
 				const elapsed = currentTime - startedAt;
 				const timeRemaining = math.max(0, action.params.delay - elapsed);
 
-				await new Promise(res => setTimeout(res, timeRemaining, undefined as never));
+				await new Promise((res) => setTimeout(res, timeRemaining, undefined as never));
 				postEvent(action.params.event);
 			}
 		}
@@ -487,6 +490,7 @@ describe("transition function", () => {
 		postEvent({ type: "next" });
 
 		await sleep(15);
+
 		expect((JSON.parse(db.state) as { status: unknown }).status).toBe("done");
 	});
 
@@ -560,8 +564,10 @@ describe("transition function", () => {
 
 			db.state = JSON.stringify(nextState);
 
-			// "sync" built-in actions: assign, raise, cancel, stop
-			// "external" built-in actions: sendTo, raise w/delay, log
+			/*
+			 * "sync" built-in actions: assign, raise, cancel, stop
+			 * "external" built-in actions: sendTo, raise w/delay, log
+			 */
 			for (const action of actions) {
 				await execute(action);
 			}
@@ -573,6 +579,7 @@ describe("transition function", () => {
 		expect(calls).toEqual(["sendWelcomeEmail"]);
 
 		await sleep(10);
+
 		expect((JSON.parse(db.state) as { value: unknown }).value).toBe("finish");
 	});
 });

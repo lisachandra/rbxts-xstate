@@ -19,7 +19,7 @@ export function resolveOutput<
 		isDevelopment &&
 		!!mapper &&
 		typeIs(mapper, "table") &&
-		(Object.values(mapper) as defined[]).some(val => typeIs(val, "function"))
+		(Object.values(mapper) as defined[]).some((val) => typeIs(val, "function"))
 	) {
 		warn(
 			`Dynamically mapping values to individual properties is deprecated. Use a single function that returns the mapped object instead.\nFound object containing properties whose values are possibly mapping functions: ${Object.entries(

@@ -133,13 +133,17 @@ function resolveEnqueueActions(
 		actions.push(cancel(...args));
 	};
 	enqueue.raise = (...args) => {
-		// for some reason it fails to infer `TDelay` from `...args` here and picks its default (`never`)
-		// then it fails to typecheck that because `...args` use `string` in place of `TDelay`
+		/*
+		 * for some reason it fails to infer `TDelay` from `...args` here and picks its default (`never`)
+		 * then it fails to typecheck that because `...args` use `string` in place of `TDelay`
+		 */
 		actions.push((raise as typeof enqueue.raise)(...args) as never);
 	};
 	enqueue.sendTo = (...args) => {
-		// for some reason it fails to infer `TDelay` from `...args` here and picks its default (`never`)
-		// then it fails to typecheck that because `...args` use `string` in place of `TDelay
+		/*
+		 * for some reason it fails to infer `TDelay` from `...args` here and picks its default (`never`)
+		 * then it fails to typecheck that because `...args` use `string` in place of `TDelay
+		 */
 		actions.push((sendTo as typeof enqueue.sendTo)(...args) as never);
 	};
 	enqueue.sendParent = (...args) => {
@@ -160,7 +164,7 @@ function resolveEnqueueActions(
 			context: args.context,
 			event: args.event,
 			enqueue,
-			check: guard => evaluateGuard(guard, snapshot.context, args.event, snapshot),
+			check: (guard) => evaluateGuard(guard, snapshot.context, args.event, snapshot),
 			self: actorScope.self,
 			system: actorScope.system,
 		},
@@ -242,26 +246,25 @@ type CollectActions<
 ) => void;
 
 /**
- * Creates an action object that will execute actions that are queued by the
- * `enqueue(action)` function.
+ * Creates an action object that will execute actions that are queued by the `enqueue(action)`
+ * function.
  *
  * @example
+ * 	```ts
+ * 	import { createMachine, enqueueActions } from "@rbxts/xstate";
  *
- * ```ts
- * import { createMachine, enqueueActions } from "@rbxts/xstate";
+ * 	const machine = createMachine({
+ * 		entry: enqueueActions(({ enqueue, check }) => {
+ * 			enqueue.assign({ count: 0 });
  *
- * const machine = createMachine({
- * 	entry: enqueueActions(({ enqueue, check }) => {
- * 		enqueue.assign({ count: 0 });
+ * 			if (check("someGuard")) {
+ * 				enqueue.assign({ count: 1 });
+ * 			}
  *
- * 		if (check("someGuard")) {
- * 			enqueue.assign({ count: 1 });
- * 		}
- *
- * 		enqueue("someAction");
- * 	}),
- * });
- * ```
+ * 			enqueue("someAction");
+ * 		}),
+ * 	});
+ * 	```;
  */
 export function enqueueActions<
 	TContext extends MachineContext,

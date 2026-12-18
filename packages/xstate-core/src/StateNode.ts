@@ -110,10 +110,7 @@ export class StateNode<
 	TContext extends MachineContext = MachineContext,
 	TEvent extends EventObject = EventObject,
 > {
-	/**
-	 * The relative key of the state node, which represents its location in the
-	 * overall state value.
-	 */
+	/** The relative key of the state node, which represents its location in the overall state value. */
 	public key: string;
 	/** The unique ID of the state node. */
 	public id: string;
@@ -124,7 +121,7 @@ export class StateNode<
 	 * - `'compound'` - nested child state nodes (XOR)
 	 * - `'parallel'` - orthogonal nested child state nodes (AND)
 	 * - `'history'` - history state node
-	 * - `'final'` - final state node
+	 * - `'final'` - final state node.
 	 */
 	public type: "atomic" | "compound" | "parallel" | "final" | "history";
 	/** The string path from the root machine node to this node. */
@@ -135,7 +132,7 @@ export class StateNode<
 	 * The type of history on this state node. Can be:
 	 *
 	 * - `'shallow'` - recalls only top-level historical state value
-	 * - `'deep'` - recalls historical state value at all levels
+	 * - `'deep'` - recalls historical state value at all levels.
 	 */
 	public history: false | "shallow" | "deep";
 	/** The action(s) to be executed upon entering the state node. */
@@ -161,21 +158,12 @@ export class StateNode<
 		any, // meta
 		any // state schema
 	>;
-	/**
-	 * The meta data associated with this state node, which will be returned in
-	 * State instances.
-	 */
+	/** The meta data associated with this state node, which will be returned in State instances. */
 	public meta?: any;
-	/**
-	 * The output data sent with the "xstate.done.state._id_" event if this is a
-	 * final state node.
-	 */
+	/** The output data sent with the "xstate.done.state._id_" event if this is a final state node. */
 	public output?: Mapper<MachineContext, EventObject, unknown, EventObject> | NonReducibleUnknown;
 
-	/**
-	 * The order this state node appears. Corresponds to the implicit document
-	 * order.
-	 */
+	/** The order this state node appears. Corresponds to the implicit document order. */
 	public order: number = -1;
 
 	public description?: string;
@@ -257,14 +245,14 @@ export class StateNode<
 	public _initialize() {
 		this.transitions = formatTransitions(this);
 		if (this.config.always) {
-			this.always = toTransitionConfigArray(this.config.always).map(t =>
+			this.always = toTransitionConfigArray(this.config.always).map((t) =>
 				formatTransition(this, NULL_EVENT, t),
 			);
 		}
 
 		Object.keys(this.states)
 			.sort((a, b) => sortByOrder(this, a, b))
-			.forEach(key => {
+			.forEach((key) => {
 				this.states[key]._initialize();
 			});
 	}
@@ -285,7 +273,7 @@ export class StateNode<
 						eventType: undefined as never,
 						reenter: false,
 						toJSON: () => ({
-							target: this.getInitial().target.map(t => `#${t.id}`),
+							target: this.getInitial().target.map((t) => `#${t.id}`),
 							source: `#${this.id}`,
 							actions: this.getInitial().actions.map(toSerializableAction),
 							eventType: undefined as never,
@@ -301,7 +289,7 @@ export class StateNode<
 				(a, b) => sortByOrder(this, a, b),
 			) as StatesDefinition<TContext, TEvent>,
 			on: this.getOn(),
-			transitions: Array.flat([...Object.values(this.transitions)]).map(t => ({
+			transitions: Array.flat([...Object.values(this.transitions)]).map((t) => ({
 				...t,
 				actions: t.actions.map(toSerializableAction),
 			})),
@@ -377,20 +365,24 @@ export class StateNode<
 		return memo(this, "on", () => {
 			const transitions = this.transitions;
 
-			return Array.flatMap([...transitions], ([descriptor, t]) =>
-				t.map(t => [descriptor, t] as const),
-			).reduce(
-				(map, [descriptor, transition]) => {
-					if (!is<keyof typeof map>(descriptor)) {
-						throw "" as never;
-					}
+			const map: Record<string, TransitionDefinition<TContext, TEvent>[]> = {};
 
-					map[descriptor] = map[descriptor] || [];
-					map[descriptor].push(transition as never);
-					return map;
-				},
-				{} as TransitionDefinitionMap<TContext, TEvent>,
-			);
+			return Array.flatMap([...transitions], ([descriptor, t]) =>
+				t.map((t) => [descriptor, t] as const),
+			).reduce((map, [descriptor, transition]) => {
+				if (!is<keyof typeof map>(descriptor)) {
+					throw "" as never;
+				}
+
+				const key = descriptor as string;
+				const list = map[key];
+				if (list) {
+					list.push(transition as never);
+				} else {
+					map[key] = [transition as never];
+				}
+				return map;
+			}, map) as TransitionDefinitionMap<TContext, TEvent>;
 		});
 	}
 
@@ -489,11 +481,11 @@ export class StateNode<
 	 */
 	public getOwnEvents(): Array<EventDescriptor<TEvent>> {
 		const events = new Set(
-			[...Object.keys(this.transitions)].filter(descriptor => {
+			[...Object.keys(this.transitions)].filter((descriptor) => {
 				return this.transitions
 					.get(descriptor)!
 					.some(
-						transition =>
+						(transition) =>
 							!(
 								!transition.target &&
 								!transition.actions.size() &&

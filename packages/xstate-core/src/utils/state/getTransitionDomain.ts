@@ -17,7 +17,7 @@ export function getTransitionDomain(
 	if (
 		!transition.reenter &&
 		targetStates.every(
-			target => target === transition.source || isDescendant(target, transition.source),
+			(target) => target === transition.source || isDescendant(target, transition.source),
 		)
 	) {
 		return transition.source;

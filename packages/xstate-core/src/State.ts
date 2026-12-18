@@ -66,10 +66,7 @@ interface MachineSnapshotBase<
 		any, // TMeta
 		TStateSchema
 	>;
-	/**
-	 * The tags of the active state nodes that represent the current state
-	 * value.
-	 */
+	/** The tags of the active state nodes that represent the current state value. */
 	tags: Set<string>;
 	/**
 	 * The current state value.
@@ -80,17 +77,16 @@ interface MachineSnapshotBase<
 	 * - For compound parent state nodes, it is an object where:
 	 *
 	 *   - The key is the parent state node's key
-	 *   - The value is the current state value of the active child state node(s)
+	 *   - The value is the current state value of the active child state node(s).
 	 *
 	 * @example
+	 * 	```ts
+	 * 	// single-level state node
+	 * 	snapshot.value; // => 'yellow'
 	 *
-	 * ```ts
-	 * // single-level state node
-	 * snapshot.value; // => 'yellow'
-	 *
-	 * // nested state nodes
-	 * snapshot.value; // => { red: 'wait' }
-	 * ```
+	 * 	// nested state nodes
+	 * 	snapshot.value; // => { red: 'wait' }
+	 * 	```;
 	 */
 	value: TStateValue;
 	/** The current status of this snapshot. */
@@ -105,27 +101,24 @@ interface MachineSnapshotBase<
 	children: TChildren;
 
 	/**
-	 * Whether the current state value is a subset of the given partial state
-	 * value.
+	 * Whether the current state value is a subset of the given partial state value.
 	 *
 	 * @param partialStateValue
 	 */
 	matches(partialStateValue: ToTestStateValue<TStateValue>): boolean;
 
 	/**
-	 * Whether the current state nodes has a state node with the specified
-	 * `tag`.
+	 * Whether the current state nodes has a state node with the specified `tag`.
 	 *
 	 * @param tag
 	 */
 	hasTag(tag: TTag): boolean;
 
 	/**
-	 * Determines whether sending the `event` will cause a non-forbidden
-	 * transition to be selected, even if the transitions have no actions nor
-	 * change the state value.
+	 * Determines whether sending the `event` will cause a non-forbidden transition to be selected,
+	 * even if the transitions have no actions nor change the state value.
 	 *
-	 * @param event The event to test
+	 * @param event - The event to test.
 	 * @returns Whether the event will cause a transition
 	 */
 	can(event: TEvent): boolean;
@@ -148,15 +141,15 @@ interface ActiveMachineSnapshot<
 	TMeta extends MetaObject,
 	TConfig extends StateSchema,
 > extends MachineSnapshotBase<
-		TContext,
-		TEvent,
-		TChildren,
-		TStateValue,
-		TTag,
-		TOutput,
-		TMeta,
-		TConfig
-	> {
+	TContext,
+	TEvent,
+	TChildren,
+	TStateValue,
+	TTag,
+	TOutput,
+	TMeta,
+	TConfig
+> {
 	status: "active";
 	output: undefined;
 	error: undefined;
@@ -173,15 +166,15 @@ interface DoneMachineSnapshot<
 	TMeta extends MetaObject,
 	TConfig extends StateSchema,
 > extends MachineSnapshotBase<
-		TContext,
-		TEvent,
-		TChildren,
-		TStateValue,
-		TTag,
-		TOutput,
-		TMeta,
-		TConfig
-	> {
+	TContext,
+	TEvent,
+	TChildren,
+	TStateValue,
+	TTag,
+	TOutput,
+	TMeta,
+	TConfig
+> {
 	status: "done";
 	output: TOutput;
 	error: undefined;
@@ -198,15 +191,15 @@ interface ErrorMachineSnapshot<
 	TMeta extends MetaObject,
 	TConfig extends StateSchema,
 > extends MachineSnapshotBase<
-		TContext,
-		TEvent,
-		TChildren,
-		TStateValue,
-		TTag,
-		TOutput,
-		TMeta,
-		TConfig
-	> {
+	TContext,
+	TEvent,
+	TChildren,
+	TStateValue,
+	TTag,
+	TOutput,
+	TMeta,
+	TConfig
+> {
 	status: "error";
 	output: undefined;
 	error: unknown;
@@ -223,15 +216,15 @@ interface StoppedMachineSnapshot<
 	TMeta extends MetaObject,
 	TConfig extends StateSchema,
 > extends MachineSnapshotBase<
-		TContext,
-		TEvent,
-		TChildren,
-		TStateValue,
-		TTag,
-		TOutput,
-		TMeta,
-		TConfig
-	> {
+	TContext,
+	TEvent,
+	TChildren,
+	TStateValue,
+	TTag,
+	TOutput,
+	TMeta,
+	TConfig
+> {
 	status: "stopped";
 	output: undefined;
 	error: undefined;
@@ -282,7 +275,7 @@ const machineSnapshotCan = function (this: AnyMachineSnapshot, event: EventObjec
 	return (
 		!!transitionData?.size() &&
 		// Check that at least one transition is not forbidden
-		transitionData.some(t => !!(t.target !== undefined || t.actions.size()))
+		transitionData.some((t) => !!(t.target !== undefined || t.actions.size()))
 	);
 };
 
@@ -333,7 +326,7 @@ export function createMachineSnapshot<
 		context: config.context,
 		_nodes: config._nodes,
 		value: getStateValue(machine.root, config._nodes) as never,
-		tags: new Set(Array.flatMap(config._nodes, sn => sn.tags)),
+		tags: new Set(Array.flatMap(config._nodes, (sn) => sn.tags)),
 		children: config.children as never,
 		historyValue: config.historyValue || {},
 		matches: machineSnapshotMatches as never,
@@ -365,7 +358,7 @@ function serializeHistoryValue<TContext extends MachineContext, TEvent extends E
 	for (const [key] of pairs(historyValue)) {
 		const value = historyValue[key];
 		if (Array.isArray(value)) {
-			result[key] = value.map(item => ({ id: item.id }));
+			result[key] = value.map((item) => ({ id: item.id }));
 		}
 	}
 

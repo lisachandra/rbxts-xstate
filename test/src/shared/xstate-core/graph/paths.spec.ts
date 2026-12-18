@@ -76,8 +76,8 @@ describe("testModel.testPaths(...)", () => {
 		await testUtils.testPaths(paths, {});
 	});
 
-	describe("When the machine only has one path", () => {
-		it("Should only follow that path", () => {
+	describe("when the machine only has one path", () => {
+		it("should only follow that path", () => {
 			const machine = createMachine({
 				initial: "a",
 				states: {
@@ -104,7 +104,7 @@ describe("testModel.testPaths(...)", () => {
 	});
 
 	describe("getSimplePaths", () => {
-		it("Should dedup simple path paths", () => {
+		it("should dedup simple path paths", () => {
 			const model = createTestModel(multiPathMachine);
 
 			const paths = model.getSimplePaths();
@@ -112,7 +112,7 @@ describe("testModel.testPaths(...)", () => {
 			expect(paths).toHaveLength(2);
 		});
 
-		it("Should not dedup simple path paths if deduplicate: false", () => {
+		it("should not dedup simple path paths if deduplicate: false", () => {
 			const model = createTestModel(multiPathMachine);
 
 			const paths = model.getSimplePaths({
@@ -125,12 +125,12 @@ describe("testModel.testPaths(...)", () => {
 });
 
 describe("path.description", () => {
-	it("Should write a readable description including the target state and the path", () => {
+	it("should write a readable description including the target state and the path", () => {
 		const model = createTestModel(multiPathMachine);
 
 		const paths = model.getShortestPaths();
 
-		expect(paths.map(path => path.description)).toEqual([
+		expect(paths.map((path) => path.description)).toEqual([
 			'Reaches state "d": xstate.init → EVENT → EVENT → EVENT',
 			'Reaches state "e": xstate.init → EVENT → EVENT → EVENT_2',
 		]);
@@ -161,7 +161,7 @@ describe("transition coverage", () => {
 
 		const paths = model.getShortestPaths();
 
-		expect(paths.map(path => path.description)).toEqual([
+		expect(paths.map((path) => path.description)).toEqual([
 			`Reaches state "a": xstate.init → NEXT → PREV`,
 			`Reaches state "a": xstate.init → NEXT → RESTART`,
 			`Reaches state "b": xstate.init → END`,
@@ -201,7 +201,7 @@ describe("transition coverage", () => {
 		});
 
 		// { value: 1000 } already covered by first guarded transition
-		expect(paths.map(path => path.description)).toEqual([
+		expect(paths.map((path) => path.description)).toEqual([
 			`Reaches state "b": xstate.init → NEXT ({"value":0}) → NEXT ({"value":0})`,
 			`Reaches state "b": xstate.init → NEXT ({"value":100})`,
 			`Reaches state "b": xstate.init → NEXT ({"value":1000})`,
@@ -235,7 +235,7 @@ describe("transition coverage", () => {
 
 		const paths = model.getShortestPaths();
 
-		expect(paths.map(p => p.description)).toEqual([
+		expect(paths.map((p) => p.description)).toEqual([
 			`Reaches state "a": xstate.init → GO_TO_B → GO_TO_A`,
 			`Reaches state "a": xstate.init → GO_TO_C → GO_TO_A`,
 		]);
@@ -258,17 +258,18 @@ describe("getShortestPathsTo", () => {
 			},
 		},
 	});
-	it("Should find a path to a non-initial target state", () => {
+
+	it("should find a path to a non-initial target state", () => {
 		const closedPaths = createTestModel(machine).getShortestPaths({
-			toState: state => state.matches("closed"),
+			toState: (state) => state.matches("closed"),
 		});
 
 		expect(closedPaths).toHaveLength(1);
 	});
 
-	it("Should find a path to an initial target state", () => {
+	it("should find a path to an initial target state", () => {
 		const openPaths = createTestModel(machine).getShortestPaths({
-			toState: state => state.matches("open"),
+			toState: (state) => state.matches("open"),
 		});
 
 		expect(openPaths).toHaveLength(1);
@@ -296,22 +297,26 @@ describe("getShortestPathsFrom", () => {
 		});
 		const model = createTestModel(machine);
 		const pathsToB = model.getShortestPaths({
-			toState: state => state.matches("b"),
+			toState: (state) => state.matches("b"),
 		});
 
-		// a (NEXT) -> b
-		// a (OTHER) -> b
+		/*
+		 * a (NEXT) -> b
+		 * a (OTHER) -> b
+		 */
 		expect(pathsToB).toHaveLength(2);
 
 		const shortestPaths = model.getShortestPathsFrom(pathsToB);
 
-		// a (NEXT) -> b (TO_C) -> c
-		// a (OTHER) -> b (TO_C) -> c
-		// a (NEXT) -> b (TO_D) -> d
-		// a (OTHER) -> b (TO_D) -> d
+		/*
+		 * a (NEXT) -> b (TO_C) -> c
+		 * a (OTHER) -> b (TO_C) -> c
+		 * a (NEXT) -> b (TO_D) -> d
+		 * a (OTHER) -> b (TO_D) -> d
+		 */
 		expect(shortestPaths).toHaveLength(4);
 
-		expect(shortestPaths.every(path => path.steps.size() === 3)).toBeTruthy();
+		expect(shortestPaths.every((path) => path.steps.size() === 3)).toBeTruthy();
 	});
 
 	describe("getSimplePathsFrom", () => {
@@ -335,22 +340,26 @@ describe("getShortestPathsFrom", () => {
 			});
 			const model = createTestModel(machine);
 			const pathsToB = model.getSimplePaths({
-				toState: state => state.matches("b"),
+				toState: (state) => state.matches("b"),
 			});
 
-			// a (NEXT) -> b
-			// a (OTHER) -> b
+			/*
+			 * a (NEXT) -> b
+			 * a (OTHER) -> b
+			 */
 			expect(pathsToB).toHaveLength(2);
 
 			const simplePaths = model.getSimplePathsFrom(pathsToB);
 
-			// a (NEXT) -> b (TO_C) -> c
-			// a (OTHER) -> b (TO_C) -> c
-			// a (NEXT) -> b (TO_D) -> d
-			// a (OTHER) -> b (TO_D) -> d
+			/*
+			 * a (NEXT) -> b (TO_C) -> c
+			 * a (OTHER) -> b (TO_C) -> c
+			 * a (NEXT) -> b (TO_D) -> d
+			 * a (OTHER) -> b (TO_D) -> d
+			 */
 			expect(simplePaths).toHaveLength(4);
 
-			expect(simplePaths.every(path => path.steps.size() === 3)).toBeTruthy();
+			expect(simplePaths.every((path) => path.steps.size() === 3)).toBeTruthy();
 		});
 	});
 });

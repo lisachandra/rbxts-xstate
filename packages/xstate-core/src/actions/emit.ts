@@ -64,40 +64,38 @@ export interface EmitAction<
 }
 
 /**
- * Emits an event to event handlers registered on the actor via `actor.on(event,
- * handler)`.
+ * Emits an event to event handlers registered on the actor via `actor.on(event, handler)`.
  *
  * @example
+ * 	```ts
+ * 	import { emit } from "@rbxts/xstate";
  *
- * ```ts
- * import { emit } from "@rbxts/xstate";
- *
- * const machine = createMachine({
- * 	// ...
- * 	on: {
- * 		something: {
- * 			actions: emit({
- * 				type: "emitted",
- * 				some: "data",
- * 			}),
+ * 	const machine = createMachine({
+ * 		// ...
+ * 		on: {
+ * 			something: {
+ * 				actions: emit({
+ * 					type: "emitted",
+ * 					some: "data",
+ * 				}),
+ * 			},
  * 		},
- * 	},
- * 	// ...
- * });
+ * 		// ...
+ * 	});
  *
- * const actor = createActor(machine).start();
+ * 	const actor = createActor(machine).start();
  *
- * actor.on("emitted", event => {
- * 	console.log(event);
- * });
+ * 	actor.on("emitted", (event) => {
+ * 		console.log(event);
+ * 	});
  *
- * actor.send({ type: "something" });
- * // logs:
- * // {
- * //   type: 'emitted',
- * //   some: 'data'
- * // }
- * ```
+ * 	actor.send({ type: "something" });
+ * 	// logs:
+ * 	// {
+ * 	//   type: 'emitted',
+ * 	//   some: 'data'
+ * 	// }
+ * 	```;
  */
 export function emit<
 	TContext extends MachineContext,

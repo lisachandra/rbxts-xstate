@@ -19,7 +19,7 @@ export function matchesState(parentStateId: StateValue, childStateId: StateValue
 		return parentStateValue in childStateValue;
 	}
 
-	return Object.keys(parentStateValue).every(key => {
+	return Object.keys(parentStateValue).every((key) => {
 		if (!(key in childStateValue)) {
 			return false;
 		}

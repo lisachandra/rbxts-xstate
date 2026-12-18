@@ -54,7 +54,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 
 		const App = () => {
 			const service = useActorRef(machine);
-			const count = useSelector(service, state => state.context.count);
+			const count = useSelector(service, (state) => state.context.count);
 
 			rerenders++;
 
@@ -118,7 +118,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 			const service = useActorRef(machine);
 			const name = useSelector(
 				service,
-				state => state.context.name,
+				(state) => state.context.name,
 				(a, b) => a.upper() === b.upper(),
 			);
 
@@ -187,12 +187,12 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		const App = () => {
 			const service = useActorRef(machine);
 			const [userChanges, setUserChanges] = React.useState(0);
-			const user = useSelector(service, state => state.context.user, shallowEqual);
+			const user = useSelector(service, (state) => state.context.user, shallowEqual);
 			const prevUser = React.useRef(user);
 
 			React.useEffect(() => {
 				if (user !== prevUser.current) {
-					setUserChanges(c => c + 1);
+					setUserChanges((c) => c + 1);
 				}
 				prevUser.current = user;
 			}, [user]);
@@ -224,24 +224,28 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		// unchanged due to comparison function
 		fireClickEvent(sendSameButton);
 		task.wait();
+
 		expect(nameEl.Text).toEqual("david");
 		expect(changesEl.Text).toEqual("0");
 
 		// changed
 		fireClickEvent(sendOtherButton);
 		task.wait();
+
 		expect(nameEl.Text).toEqual("other");
 		expect(changesEl.Text).toEqual("1");
 
 		// changed
 		fireClickEvent(sendSameButton);
 		task.wait();
+
 		expect(nameEl.Text).toEqual("david");
 		expect(changesEl.Text).toEqual("2");
 
 		// unchanged due to comparison function
 		fireClickEvent(sendSameButton);
 		task.wait();
+
 		expect(nameEl.Text).toEqual("david");
 		expect(changesEl.Text).toEqual("2");
 	});
@@ -268,7 +272,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		const ChildTest: React.FC<{
 			actor: ActorRefFrom<typeof childMachine>;
 		}> = ({ actor }) => {
-			const state = useSelector(actor, s => s);
+			const state = useSelector(actor, (s) => s);
 
 			expect(state.value).toEqual("active");
 
@@ -279,7 +283,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 			const actorRef = useActorRef(machine);
 			const childActor = useSelector(
 				actorRef,
-				s => s.children.child as ActorRefFrom<typeof childMachine>,
+				(s) => s.children.child as ActorRefFrom<typeof childMachine>,
 			);
 			return <ChildTest actor={childActor} />;
 		};
@@ -337,13 +341,15 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		const countEl: TextLabel = screen.getByTestId("count");
 
 		expect(countEl.Text).toEqual("0");
+
 		fireClickEvent(buttonEl);
+
 		expect(countEl.Text).toEqual("1");
 	});
 
 	it("should immediately render snapshot of initially spawned custom actor", () => {
 		const createCustomActor = (latestValue: string) =>
-			createActor(fromTransition(s => s, latestValue));
+			createActor(fromTransition((s) => s, latestValue));
 
 		const parentMachine = createMachine({
 			types: {
@@ -369,6 +375,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 
 		const { container } = render(<App />);
 		const label = container.FindFirstChildOfClass("TextLabel")!;
+
 		expect(label.Text).toEqual("foo");
 	});
 
@@ -401,7 +408,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		const App = ({ prop }: { prop: string }) => {
 			const [state] = useMachine(parentMachine);
 			const actor = state.context.childActor;
-			const value = useSelector(actor, state => `${prop} ${state.context.count}`);
+			const value = useSelector(actor, (state) => `${prop} ${state.context.count}`);
 
 			return <textlabel Tag="data-testid=value" Text={value}></textlabel>;
 		};
@@ -412,6 +419,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		expect(label.Text).toEqual("first 0");
 
 		rerender(<App prop="second" />);
+
 		expect(label.Text).toEqual("second 0");
 	});
 
@@ -444,7 +452,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		const App = ({ prop }: { prop: string }) => {
 			const [state] = useMachine(parentMachine);
 			const actor = state.context.childActor;
-			const value = useSelector(actor, state => `${prop} ${state.context.count}`);
+			const value = useSelector(actor, (state) => `${prop} ${state.context.count}`);
 
 			return (
 				<frame>
@@ -476,7 +484,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 	});
 
 	it("should render snapshot value when actor doesn't emit anything", () => {
-		const createCustomLogic = (latestValue: string) => fromTransition(s => s, latestValue);
+		const createCustomLogic = (latestValue: string) => fromTransition((s) => s, latestValue);
 
 		const parentMachine = createMachine({
 			types: {
@@ -502,12 +510,13 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 
 		const { container } = render(<App />);
 		const label = container.FindFirstChildOfClass("TextLabel")!;
+
 		expect(label.Text).toEqual("foo");
 	});
 
 	it("should render snapshot state when actor changes", () => {
 		const createCustomActor = (latestValue: string) =>
-			createActor(fromTransition(s => s, latestValue));
+			createActor(fromTransition((s) => s, latestValue));
 
 		const actor1 = createCustomActor("foo");
 		const actor2 = createCustomActor("bar");
@@ -524,14 +533,16 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 
 		const { container, rerender } = render(<App prop="first" />);
 		const label = container.FindFirstChildOfClass("TextLabel")!;
+
 		expect(label.Text).toEqual("foo");
 
 		rerender(<App prop="second" />);
+
 		expect(label.Text).toEqual("bar");
 	});
 
 	it("should keep rendering a new selected value after selector change when the actor doesn't emit", async () => {
-		const actor = createActor(fromTransition(s => s, undefined));
+		const actor = createActor(fromTransition((s) => s, undefined));
 		actor.subscribe = () => ({ unsubscribe() {} });
 
 		const App = ({ selector }: { selector: any }) => {
@@ -542,7 +553,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 				<textlabel Text={`${value as number}`}>
 					<textbutton
 						Tag="data-testid=button"
-						Event={{ Activated: () => forceRerender(s => s + 1) }}
+						Event={{ Activated: () => forceRerender((s) => s + 1) }}
 					></textbutton>
 				</textlabel>
 			);
@@ -550,12 +561,15 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 
 		const { container, rerender } = render(<App selector={() => "foo"} />);
 		const label = container.FindFirstChildOfClass("TextLabel")!;
+
 		expect(label.Text).toEqual("foo");
 
 		rerender(<App selector={() => "bar"} />);
+
 		expect(label.Text).toEqual("bar");
 
 		fireClickEvent((await screen.findByTestId("button")) as TextButton);
+
 		expect(label.Text).toEqual("bar");
 	});
 
@@ -611,7 +625,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 
 		function App() {
 			const service = useActorRef(machine);
-			useSelector(service, state => {
+			useSelector(service, (state) => {
 				snapshots.push(state);
 				return state.children.child;
 			});
@@ -622,7 +636,8 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		render(<App />);
 
 		const [snapshot1] = snapshots;
-		expect(snapshots.every(s => s === snapshot1));
+
+		expect(snapshots.every((s) => s === snapshot1));
 		// expect(console.error).toHaveBeenCalledTimes(0);
 	});
 
@@ -640,7 +655,9 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		function App() {
 			const service = useActorRef(machine);
 			useSelector(service, () => {});
+
 			expect(called).toBe(false);
+
 			return <></>;
 		}
 
@@ -681,8 +698,8 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 
 		const App = () => {
 			const actorRef = useActorRef(machine);
-			const childRef = useSelector(actorRef, s => s.context.ref);
-			const childState = useSelector(childRef, s => s);
+			const childRef = useSelector(actorRef, (s) => s.context.ref);
+			const childState = useSelector(childRef, (s) => s);
 
 			return (
 				<frame>
@@ -701,18 +718,21 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		const elSend: TextButton = screen.getByTestId("child-send");
 
 		expect(elState.Text).toEqual("one");
+
 		fireClickEvent(elSend);
 
 		expect(elState.Text).toEqual("two");
 	});
 
 	it("should not log any spurious errors when used with a not-started actor", () => {
-		// const spy = jest.fn();
-		// console.error = spy;
+		/*
+		 * const spy = jest.fn();
+		 * console.error = spy;
+		 */
 
 		const machine = createMachine({});
 		const App = () => {
-			useSelector(useActorRef(machine), s => s);
+			useSelector(useActorRef(machine), (s) => s);
 
 			return <></>;
 		};
@@ -726,7 +746,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 		const Child = (props: {
 			actor: ActorRef<TransitionSnapshot<{ count: number }>, any> | undefined;
 		}) => {
-			const state = useSelector(props.actor, s => s);
+			const state = useSelector(props.actor, (s) => s);
 
 			// ((_accept: { count: number }) => {})(state?.context!);
 			((_accept: { count: number } | undefined) => {})(state?.context);
@@ -746,7 +766,7 @@ describeEachReactMode("useSelector (%s)", ({ suiteKey, render }) => {
 						Tag="data-testid=button"
 						Event={{
 							Activated: () =>
-								setActor(createActor(fromTransition(s => s, { count: 42 }))),
+								setActor(createActor(fromTransition((s) => s, { count: 42 }))),
 						}}
 						Text="Set actor"
 					></textbutton>

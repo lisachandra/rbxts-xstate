@@ -117,10 +117,10 @@ export interface RaiseAction<
 }
 
 /**
- * Raises an event. This places the event in the internal event queue, so that
- * the event is immediately consumed by the machine in the current step.
+ * Raises an event. This places the event in the internal event queue, so that the event is
+ * immediately consumed by the machine in the current step.
  *
- * @param eventType The event to raise.
+ * @param eventType - The event to raise.
  */
 export function raise<
 	TContext extends MachineContext,

@@ -8,8 +8,10 @@ import { omit } from "@rbxts/xstate/out/utils/misc/omit";
 
 // import Ajv from "ajv";
 
-// const ajv = new Ajv();
-// const validate = ajv.compile(machineSchema);
+/*
+ * const ajv = new Ajv();
+ * const validate = ajv.compile(machineSchema);
+ */
 
 describe("json", () => {
 	it("should serialize the machine", () => {
@@ -50,7 +52,7 @@ describe("json", () => {
 							string: "test",
 							evalNumber: () => 42,
 						}) as any,
-						assign(ctx => ({
+						assign((ctx) => ({
 							...ctx,
 						})),
 					],
@@ -98,17 +100,18 @@ describe("json", () => {
 		});
 
 		const json = JSON.parse(JSON.stringify(machine.getDefinition()));
+
 		expect(json).toMatchSnapshot();
 
 		/*
-		try {
-			validate(json);
-		} catch (err: any) {
-			throw new Error(JSON.stringify(JSON.parse(err.message), undefined, 2));
-		}
-
-		expect(validate.errors).toBeUndefined();
-		*/
+		 *try {
+		 *	validate(json);
+		 *} catch (err: any) {
+		 *	throw new Error(JSON.stringify(JSON.parse(err.message), undefined, 2));
+		 *}
+		 *
+		 *expect(validate.errors).toBeUndefined();
+		 */
 	});
 
 	it("should detect an invalid machine", () => {
@@ -119,8 +122,10 @@ describe("json", () => {
 			states: {},
 		};
 
-		// validate(invalidMachineConfig);
-		// expect(validate.errors).never.toBeUndefined();
+		/*
+		 * validate(invalidMachineConfig);
+		 * expect(validate.errors).never.toBeUndefined();
+		 */
 	});
 
 	it("should not double-serialize invoke transitions", () => {
@@ -181,16 +186,19 @@ describe("json", () => {
 
 		actualTransitions.forEach((transition, index) => {
 			const expectedTransition = expectedTransitions[index];
+
 			expect(omit(transition.toJSON(), ["toJSON" as never])).toEqual(expectedTransition);
 		});
 
-		// 1. onDone
-		// 2. onError
-		// 3. EVENT
+		/*
+		 * 1. onDone
+		 * 2. onError
+		 * 3. EVENT
+		 */
 		expect(
 			Array.flatMap(
 				[...Object.values(revivedMachine.getStateNodeById("active").transitions)],
-				t => t,
+				(t) => t,
 			).size(),
 		).toBe(3);
 	});

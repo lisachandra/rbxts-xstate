@@ -7,7 +7,7 @@ import { isStateId } from "./isStateId";
 /**
  * Returns the relative state node from the given `statePath`, or throws.
  *
- * @param statePath The string or string array relative path to the state node.
+ * @param statePath - The string or string array relative path to the state node.
  */
 export function getStateNodeByPath(
 	stateNode: AnyStateNode,
@@ -17,8 +17,10 @@ export function getStateNodeByPath(
 		try {
 			return stateNode.machine.getStateNodeById(statePath);
 		} catch {
-			// try individual paths
-			// throw e;
+			/*
+			 * try individual paths
+			 * throw e;
+			 */
 		}
 	}
 	const arrayStatePath = Array.slice(toStatePath(statePath));

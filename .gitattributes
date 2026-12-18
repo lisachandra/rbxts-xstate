@@ -61,7 +61,8 @@ Dockerfile        text
 # Documentation
 *.ipynb           text eol=lf
 *.markdown        text diff=markdown
-*.md              text diff=markdown
+*.md              text diff=markdown eol=lf
+*.mdx             text diff=markdown eol=lf
 *.mdwn            text diff=markdown
 *.mdown           text diff=markdown
 *.mkd             text diff=markdown
@@ -118,9 +119,9 @@ package-lock.json text eol=lf -diff
 pnpm-lock.yaml    text eol=lf -diff
 .prettierrc       text
 yarn.lock         text -diff
-*.toml            text
-*.yaml            text
-*.yml             text
+*.toml            text eol=lf
+*.yaml            text eol=lf
+*.yml             text eol=lf
 browserslist      text
 Makefile          text
 makefile          text

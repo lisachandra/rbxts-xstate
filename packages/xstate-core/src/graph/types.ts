@@ -64,10 +64,7 @@ interface StatePlan<TSnapshot extends Snapshot<unknown>, TEvent extends EventObj
 export interface StatePath<TSnapshot extends Snapshot<unknown>, TEvent extends EventObject> {
 	/** The ending state of the path. */
 	state: TSnapshot;
-	/**
-	 * The ordered array of state-event pairs (steps) which reach the ending
-	 * `state`.
-	 */
+	/** The ordered array of state-event pairs (steps) which reach the ending `state`. */
 	steps: Steps<TSnapshot, TEvent>;
 	/** The combined weight of all steps in the path. */
 	weight: number;
@@ -127,12 +124,14 @@ export type TraversalOptions<
 		>
 	>;
 
-export interface TraversalConfig<TSnapshot extends Snapshot<unknown>, TEvent extends EventObject>
-	extends SerializationConfig<TSnapshot, TEvent> {
+export interface TraversalConfig<
+	TSnapshot extends Snapshot<unknown>,
+	TEvent extends EventObject,
+> extends SerializationConfig<TSnapshot, TEvent> {
 	events: readonly TEvent[] | ((state: TSnapshot) => readonly TEvent[]);
 	/**
-	 * The maximum number of traversals to perform when calculating the state
-	 * transition adjacency map.
+	 * The maximum number of traversals to perform when calculating the state transition adjacency
+	 * map.
 	 *
 	 * @default `Infinity`
 	 */
@@ -201,12 +200,14 @@ export interface TestParam<TSnapshot extends Snapshot<unknown>, TEvent extends E
 	};
 }
 
-export interface TestPath<TSnapshot extends Snapshot<unknown>, TEvent extends EventObject>
-	extends StatePath<TSnapshot, TEvent> {
+export interface TestPath<
+	TSnapshot extends Snapshot<unknown>,
+	TEvent extends EventObject,
+> extends StatePath<TSnapshot, TEvent> {
 	description: string;
 	/**
-	 * Tests and executes each step in `steps` sequentially, and then tests the
-	 * postcondition that the `state` is reached.
+	 * Tests and executes each step in `steps` sequentially, and then tests the postcondition that
+	 * the `state` is reached.
 	 */
 	test: (params: TestParam<TSnapshot, TEvent>) => Promise<TestPathResult>;
 }
@@ -215,10 +216,7 @@ export interface TestPathResult {
 	state: TestStateResult;
 }
 
-/**
- * Executes an effect using the `testContext` and `event` that triggers the
- * represented `event`.
- */
+/** Executes an effect using the `testContext` and `event` that triggers the represented `event`. */
 export type EventExecutor<TSnapshot extends Snapshot<unknown>, TEvent extends EventObject> = (
 	step: Step<TSnapshot, TEvent>,
 ) => Promise<any> | void;

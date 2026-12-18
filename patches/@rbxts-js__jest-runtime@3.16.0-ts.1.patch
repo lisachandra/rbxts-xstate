@@ -1,0 +1,13 @@
+diff --git a/src/init.lua b/src/init.lua
+index 18c2477f368fb0a5ffd9db736b6d859fb03986cb..f571ca65e3b02b4fa9fed29f5b8e8ac5861f5139 100644
+--- a/src/init.lua
++++ b/src/init.lua
+@@ -1366,7 +1366,7 @@ function Runtime_private:requireModuleOrMock<T>(moduleName: ModuleScript): T
+ 	-- 	-- @ts-expect-error: we don't care that it's not assignable to T
+ 	-- 	return self:getGlobalsForCjs(from)
+ 	-- end
+-	if moduleName.Name == "JestGlobals" then
++	if moduleName.Name == "JestGlobals" or moduleName.Name == "jest-globals" then
+ 		local globals = self:getGlobalsFromEnvironment()
+ 		return Object.assign({}, globals, {
+ 			jest = self._jestObject,

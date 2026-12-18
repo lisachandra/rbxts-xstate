@@ -16,8 +16,10 @@ export class Mailbox<T> {
 	}
 
 	public clear(): void {
-		// we can't set _current to undefined because we might be currently processing
-		// and enqueue following clear shouldn't start processing the enqueued item immediately
+		/*
+		 * we can't set _current to undefined because we might be currently processing
+		 * and enqueue following clear shouldn't start processing the enqueued item immediately
+		 */
 		if (this._current) {
 			this._current.next = undefined;
 			this._last = this._current;
@@ -46,8 +48,10 @@ export class Mailbox<T> {
 
 	private flush() {
 		while (this._current) {
-			// atm the given _process is responsible for implementing proper try/catch handling
-			// we assume here that this won't throw in a way that can affect this mailbox
+			/*
+			 * atm the given _process is responsible for implementing proper try/catch handling
+			 * we assume here that this won't throw in a way that can affect this mailbox
+			 */
 			const consumed = this._current;
 			this._process(consumed.value);
 			this._current = consumed.next;

@@ -99,35 +99,33 @@ export interface AssignAction<
  * Updates the current context of the machine.
  *
  * @example
+ * 	```ts
+ * 	import { createMachine, assign } from "@rbxts/xstate";
  *
- * ```ts
- * import { createMachine, assign } from "@rbxts/xstate";
- *
- * const countMachine = createMachine({
- * 	context: {
- * 		count: 0,
- * 		message: "",
- * 	},
- * 	on: {
- * 		inc: {
- * 			actions: assign({
- * 				count: ({ context }) => context.count + 1,
- * 			}),
+ * 	const countMachine = createMachine({
+ * 		context: {
+ * 			count: 0,
+ * 			message: "",
  * 		},
- * 		updateMessage: {
- * 			actions: assign(({ context, event }) => {
- * 				return {
- * 					message: event.message.trim(),
- * 				};
- * 			}),
+ * 		on: {
+ * 			inc: {
+ * 				actions: assign({
+ * 					count: ({ context }) => context.count + 1,
+ * 				}),
+ * 			},
+ * 			updateMessage: {
+ * 				actions: assign(({ context, event }) => {
+ * 					return {
+ * 						message: event.message.trim(),
+ * 					};
+ * 				}),
+ * 			},
  * 		},
- * 	},
- * });
- * ```
+ * 	});
+ * 	```;
  *
- * @param assignment An object that represents the partial context to update, or
- *   a function that returns an object that represents the partial context to
- *   update.
+ * @param assignment - An object that represents the partial context to update, or a function that
+ *   returns an object that represents the partial context to update.
  */
 export function assign<
 	TContext extends MachineContext,

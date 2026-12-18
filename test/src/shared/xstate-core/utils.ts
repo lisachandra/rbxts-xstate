@@ -14,7 +14,7 @@ import {
 	toObserver,
 } from "@rbxts/xstate";
 import { JSON } from "@rbxts/xstate/out/utils/polyfill/json";
-import Symbol from "@rbxts/xstate/out/utils/polyfill/symbol";
+import * as Symbol from "@rbxts/xstate/out/utils/polyfill/symbol";
 import { indexString } from "@rbxts/xstate/out/utils/polyfill/indexString";
 import { callable } from "@rbxts/xstate/out/utils/polyfill/callable";
 
@@ -56,8 +56,8 @@ export function testAll(
 	machine: AnyStateMachine,
 	expected: Record<string, Record<string, StateValue | undefined>>,
 ): void {
-	Object.keys(expected).forEach(fromState => {
-		Object.keys(expected[fromState]).forEach(eventTypes => {
+	Object.keys(expected).forEach((fromState) => {
+		Object.keys(expected[fromState]).forEach((eventTypes) => {
 			const toState = expected[fromState][eventTypes];
 
 			it(`should go from ${fromState} to ${JSON.stringify(toState)} on ${eventTypes}`, () => {
@@ -117,8 +117,10 @@ export function trackEntries(machine: AnyStateMachine) {
 		return flushed;
 	};
 }
-// Simple stub to replace RxJS BehaviorSubject for testing purposes
-// Implements the Subscribable interface from @rbxts/xstate
+/*
+ * Simple stub to replace RxJS BehaviorSubject for testing purposes
+ * Implements the Subscribable interface from @rbxts/xstate
+ */
 export class BehaviorSubjectStub<T> implements Subscribable<T> {
 	private _value: T;
 	private _subscribers: Array<Observer<T>> = [];
@@ -129,8 +131,10 @@ export class BehaviorSubjectStub<T> implements Subscribable<T> {
 		this._value = initialValue;
 	}
 
-	// Implements the Subscribable.subscribe method
-	// Supports both Observer object and individual callback signatures
+	/*
+	 * Implements the Subscribable.subscribe method
+	 * Supports both Observer object and individual callback signatures
+	 */
 	subscribe(
 		observerOrNext: Observer<T> | ((value: T) => void),
 		err: (err: any) => void = () => {},

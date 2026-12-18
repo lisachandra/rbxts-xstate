@@ -9,8 +9,10 @@ import {
 	test,
 } from "@rbxts/jest-globals";
 import { JSON } from "@rbxts/xstate/out/utils/polyfill/json";
-// import { interval, of } from "rxjs";
-// import { map, take } from "rxjs/operators";
+/*
+ * import { interval, of } from "rxjs";
+ * import { map, take } from "rxjs/operators";
+ */
 import { forwardTo, raise, sendTo } from "@rbxts/xstate/out/actions";
 import {
 	PromiseActorLogic,
@@ -112,10 +114,12 @@ describe("invoke", () => {
 		const actorRef = createActor(someParentMachine).start();
 		actorRef.send({ type: "FORWARD_DEC" });
 
-		// 1. The 'parent' machine will not do anything (inert transition)
-		// 2. The 'FORWARD_DEC' event will be "forwarded" to the child machine
-		// 3. On the child machine, the 'FORWARD_DEC' event sends the 'DEC' action to the parent thrice
-		// 4. The context of the 'parent' machine will be updated from 0 to -3
+		/*
+		 * 1. The 'parent' machine will not do anything (inert transition)
+		 * 2. The 'FORWARD_DEC' event will be "forwarded" to the child machine
+		 * 3. On the child machine, the 'FORWARD_DEC' event sends the 'DEC' action to the parent thrice
+		 * 4. The context of the 'parent' machine will be updated from 0 to -3
+		 */
 		expect(actorRef.getSnapshot().context).toEqual({ count: -3 });
 	});
 
@@ -606,18 +610,21 @@ describe("invoke", () => {
 			});
 
 			const service = createActor(machine).start();
+
 			expect(entryActionsCount).toEqual(1);
 			expect(invokeCount).toEqual(1);
 			expect(invokeDisposeCount).toEqual(0);
 			expect(actionsCount).toEqual(0);
 
 			service.send({ type: "UPDATE" });
+
 			expect(entryActionsCount).toEqual(1);
 			expect(invokeCount).toEqual(1);
 			expect(invokeDisposeCount).toEqual(0);
 			expect(actionsCount).toEqual(1);
 
 			service.send({ type: "UPDATE" });
+
 			expect(entryActionsCount).toEqual(1);
 			expect(invokeCount).toEqual(1);
 			expect(invokeDisposeCount).toEqual(0);
@@ -669,8 +676,10 @@ describe("invoke", () => {
 									throw new Error("This should be impossible.");
 								}
 
-								// it's important for this test to send the event back when the parent is *not* currently processing an event
-								// this ensures that the parent can process the received event immediately and can stop the child immediately
+								/*
+								 * it's important for this test to send the event back when the parent is *not* currently processing an event
+								 * this ensures that the parent can process the received event immediately and can stop the child immediately
+								 */
 								setTimeout(() => sendBack({ type: "STARTED" }));
 							}),
 						},
@@ -718,6 +727,7 @@ describe("invoke", () => {
 			service.subscribe({
 				complete: () => {
 					expect(invokeCount).toBe(1);
+
 					done();
 				},
 			});
@@ -737,24 +747,24 @@ describe("invoke", () => {
 			},
 		},
 		/*
-		{
-			type: "PromiseLike",
-			createPromise(executor: PromiseExecutor): PromiseLike<any> {
-				// Simulate a Promise/A+ thenable / polyfilled Promise.
-				function createThenable(promise: Promise<any>): PromiseLike<any> {
-					return {
-						then(onfulfilled: any, onrejected: any) {
-							return createThenable(promise.then(onfulfilled, onrejected));
-						},
-					} as never;
-				}
-				return createThenable(new Promise(executor));
-			},
-		},
-		*/
+		 *{
+		 *	type: "PromiseLike",
+		 *	createPromise(executor: PromiseExecutor): PromiseLike<any> {
+		 *		// Simulate a Promise/A+ thenable / polyfilled Promise.
+		 *		function createThenable(promise: Promise<any>): PromiseLike<any> {
+		 *			return {
+		 *				then(onfulfilled: any, onrejected: any) {
+		 *					return createThenable(promise.then(onfulfilled, onrejected));
+		 *				},
+		 *			} as never;
+		 *		}
+		 *		return createThenable(new Promise(executor));
+		 *	},
+		 *},
+		 */
 	];
 
-	promiseTypes.forEach(t => {
+	promiseTypes.forEach((t) => {
 		const kind = t.type;
 
 		describe(`with promises (${kind})`, () => {
@@ -771,7 +781,7 @@ describe("invoke", () => {
 					pending: {
 						invoke: {
 							src: fromPromise(({ input }) =>
-								t.createPromise(resolve => {
+								t.createPromise((resolve) => {
 									if ((input as AnyObject).succeed) {
 										resolve((input as AnyObject).id);
 									} else {
@@ -807,7 +817,7 @@ describe("invoke", () => {
 						pending: {
 							invoke: {
 								src: fromPromise(() =>
-									t.createPromise(resolve => {
+									t.createPromise((resolve) => {
 										resolve();
 									}),
 								),
@@ -859,8 +869,9 @@ describe("invoke", () => {
 
 				const service = createActor(promiseMachine);
 				service.subscribe({
-					error: err => {
+					error: (err) => {
 						expect((err as AnyObject).message).toEqual(expect.stringMatching("test"));
+
 						done();
 					},
 				});
@@ -869,7 +880,7 @@ describe("invoke", () => {
 			});
 
 			it("should be invoked with a promise factory and stop on unhandled onError target", (_, done) => {
-				const completeSpy = jest.fn();
+				const [completeSpy] = jest.fn();
 
 				const promiseMachine = createMachine({
 					id: "invokePromise",
@@ -894,10 +905,11 @@ describe("invoke", () => {
 				const actor = createActor(promiseMachine);
 
 				actor.subscribe({
-					error: err => {
+					error: (err) => {
 						expect(err).toBeInstanceOf(Error);
 						expect((err as AnyObject).message).toBe("test");
 						expect(completeSpy).never.toHaveBeenCalled();
+
 						done();
 					},
 					complete: completeSpy,
@@ -916,7 +928,7 @@ describe("invoke", () => {
 								pending: {
 									invoke: {
 										src: fromPromise(() =>
-											t.createPromise(resolve => resolve()),
+											t.createPromise((resolve) => resolve()),
 										),
 										onDone: "success",
 									},
@@ -965,7 +977,7 @@ describe("invoke", () => {
 					},
 					{
 						actors: {
-							somePromise: fromPromise(() => t.createPromise(resolve => resolve())),
+							somePromise: fromPromise(() => t.createPromise((resolve) => resolve())),
 						},
 					},
 				);
@@ -973,6 +985,7 @@ describe("invoke", () => {
 				actor.subscribe({ complete: () => done() });
 				actor.start();
 			});
+
 			it("should assign the resolved data when invoked with a promise factory", (_, done) => {
 				const promiseMachine = createMachine({
 					types: {} as { context: { count: number } },
@@ -983,7 +996,7 @@ describe("invoke", () => {
 						pending: {
 							invoke: {
 								src: fromPromise(() =>
-									t.createPromise(resolve => resolve({ count: 1 })),
+									t.createPromise((resolve) => resolve({ count: 1 })),
 								),
 								onDone: {
 									target: "success",
@@ -1004,6 +1017,7 @@ describe("invoke", () => {
 				actor.subscribe({
 					complete: () => {
 						expect(actor.getSnapshot().context.count).toEqual(1);
+
 						done();
 					},
 				});
@@ -1038,7 +1052,7 @@ describe("invoke", () => {
 					{
 						actors: {
 							somePromise: fromPromise(() =>
-								t.createPromise(resolve => resolve({ count: 1 })),
+								t.createPromise((resolve) => resolve({ count: 1 })),
 							),
 						},
 					},
@@ -1048,6 +1062,7 @@ describe("invoke", () => {
 				actor.subscribe({
 					complete: () => {
 						expect(actor.getSnapshot().context.count).toEqual(1);
+
 						done();
 					},
 				});
@@ -1065,7 +1080,7 @@ describe("invoke", () => {
 						pending: {
 							invoke: {
 								src: fromPromise(() =>
-									t.createPromise(resolve => resolve({ count: 1 })),
+									t.createPromise((resolve) => resolve({ count: 1 })),
 								),
 								onDone: {
 									target: "success",
@@ -1085,6 +1100,7 @@ describe("invoke", () => {
 				actor.subscribe({
 					complete: () => {
 						expect(count).toEqual(1);
+
 						done();
 					},
 				});
@@ -1118,7 +1134,7 @@ describe("invoke", () => {
 					{
 						actors: {
 							somePromise: fromPromise(() =>
-								t.createPromise(resolve => resolve({ count: 1 })),
+								t.createPromise((resolve) => resolve({ count: 1 })),
 							),
 						},
 					},
@@ -1128,6 +1144,7 @@ describe("invoke", () => {
 				actor.subscribe({
 					complete: () => {
 						expect(count).toEqual(1);
+
 						done();
 					},
 				});
@@ -1275,7 +1292,7 @@ describe("invoke", () => {
 						actors: {
 							// it's important for this actor to be reused, this test shouldn't use a factory or anything like that
 							getRandomNumber: fromPromise(() => {
-								return t.createPromise(resolve =>
+								return t.createPromise((resolve) =>
 									resolve({ result: math.random() }),
 								);
 							}),
@@ -1287,9 +1304,11 @@ describe("invoke", () => {
 				service.subscribe({
 					complete: () => {
 						const snapshot = service.getSnapshot();
+
 						expect(type(snapshot.context.result1)).toBe("number");
 						expect(type(snapshot.context.result2)).toBe("number");
 						expect(snapshot.context.result1).never.toBe(snapshot.context.result2);
+
 						done();
 					},
 				});
@@ -1303,7 +1322,7 @@ describe("invoke", () => {
 						active: {
 							invoke: {
 								src: fromPromise(() =>
-									t.createPromise(res => {
+									t.createPromise((res) => {
 										setTimeout(() => res(42), 5);
 									}),
 								),
@@ -1468,7 +1487,7 @@ describe("invoke", () => {
 			const expectedStateValues = ["pending", "first", "intermediate"];
 			const stateValues: StateValue[] = [];
 			const actor = createActor(callbackMachine);
-			actor.subscribe(current => stateValues.push(current.value));
+			actor.subscribe((current) => stateValues.push(current.value));
 			actor.start().send({ type: "BEGIN" });
 			for (let i = 0; i < expectedStateValues.size(); i++) {
 				expect(stateValues[i]).toEqual(expectedStateValues[i]);
@@ -1508,7 +1527,7 @@ describe("invoke", () => {
 			const expectedStateValues = ["idle", "intermediate"];
 			const stateValues: StateValue[] = [];
 			const actor = createActor(callbackMachine);
-			actor.subscribe(current => stateValues.push(current.value));
+			actor.subscribe((current) => stateValues.push(current.value));
 			actor.start().send({ type: "BEGIN" });
 			for (let i = 0; i < expectedStateValues.size(); i++) {
 				expect(stateValues[i]).toEqual(expectedStateValues[i]);
@@ -1555,7 +1574,7 @@ describe("invoke", () => {
 			const expectedStateValues = ["pending", "second", "third"];
 			const stateValues: StateValue[] = [];
 			const actor = createActor(callbackMachine);
-			actor.subscribe(current => {
+			actor.subscribe((current) => {
 				stateValues.push(current.value);
 			});
 			actor.start().send({ type: "BEGIN" });
@@ -1606,7 +1625,7 @@ describe("invoke", () => {
 		});
 
 		it("should dispose of the callback (if disposal function provided)", () => {
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 			const intervalMachine = createMachine({
 				id: "interval",
 				initial: "counting",
@@ -1639,7 +1658,7 @@ describe("invoke", () => {
 						invoke: {
 							id: "child",
 							src: fromCallback(({ sendBack, receive }) => {
-								receive(e => {
+								receive((e) => {
 									if ((e as AnyObject).type === "PING") {
 										sendBack({ type: "PONG" });
 									}
@@ -1713,6 +1732,7 @@ describe("invoke", () => {
 
 			const expectedStateValue = "failed";
 			const service = createActor(errorMachine).start();
+
 			expect(service.getSnapshot().value).toEqual(expectedStateValue);
 		});
 
@@ -1815,7 +1835,7 @@ describe("invoke", () => {
 					},
 				},
 			});
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 
 			const actorRef = createActor(errorMachine);
 			actorRef.subscribe({
@@ -1823,14 +1843,14 @@ describe("invoke", () => {
 			});
 			actorRef.start();
 			/*
-			expect(spy.mock.calls).toEqual(
-        [
-          [
-            [Error: test],
-          ],
-        ]
-      );
-	  */
+			 *expect(spy.mock.calls).toEqual(
+			 *     [
+			 *       [
+			 *         [Error: test],
+			 *       ],
+			 *     ]
+			 *   );
+			 */
 		});
 
 		it("should work with input", (_, done) => {
@@ -1845,6 +1865,7 @@ describe("invoke", () => {
 						invoke: {
 							src: fromCallback(({ input }) => {
 								expect(input).toEqual({ foo: "bar" });
+
 								done();
 							}),
 							input: ({ context }: AnyObject) => context,
@@ -2006,7 +2027,7 @@ describe("invoke", () => {
 						invoke: {
 							src: fromObservable(() =>
 								interval(10).pipe(
-									map(value => {
+									map((value) => {
 										if (value === 5) {
 											throw new Error("some error");
 										}
@@ -2027,6 +2048,7 @@ describe("invoke", () => {
 									expect((event.error as AnyObject).message).toEqual(
 										"some error",
 									);
+
 									return (
 										context.count === 4 &&
 										(event.error as AnyObject).message === "some error"
@@ -2103,7 +2125,7 @@ describe("invoke", () => {
 					counting: {
 						invoke: {
 							src: fromEventObservable(() =>
-								interval(10).pipe(map(value => ({ type: "COUNT", value }))),
+								interval(10).pipe(map((value) => ({ type: "COUNT", value }))),
 							),
 						},
 						on: {
@@ -2152,7 +2174,7 @@ describe("invoke", () => {
 							src: fromEventObservable(() =>
 								interval(10).pipe(
 									take(5),
-									map(value => ({ type: "COUNT", value })),
+									map((value) => ({ type: "COUNT", value })),
 								),
 							),
 							onDone: {
@@ -2201,7 +2223,7 @@ describe("invoke", () => {
 						invoke: {
 							src: fromEventObservable(() =>
 								interval(10).pipe(
-									map(value => {
+									map((value) => {
 										if (value === 5) {
 											throw new Error("some error");
 										}
@@ -2216,6 +2238,7 @@ describe("invoke", () => {
 									expect((event.error as AnyObject).message).toEqual(
 										"some error",
 									);
+
 									return (
 										context.count === 4 &&
 										(event.error as AnyObject).message === "some error"
@@ -2259,6 +2282,7 @@ describe("invoke", () => {
 					"obs.event": {
 						actions: ({ event }) => {
 							expect(event.value).toEqual(42);
+
 							done();
 						},
 					},
@@ -2313,7 +2337,7 @@ describe("invoke", () => {
 			});
 
 			const countService = createActor(countMachine);
-			countService.subscribe(state => {
+			countService.subscribe((state) => {
 				if ((state.children["count"]?.getSnapshot() as { context: number }).context === 2) {
 					done();
 				}
@@ -2402,7 +2426,7 @@ describe("invoke", () => {
 			});
 
 			const countService = createActor(countMachine);
-			countService.subscribe(state => {
+			countService.subscribe((state) => {
 				if ((state.children["count"]?.getSnapshot() as { context: number }).context === 2) {
 					done();
 				}
@@ -2445,7 +2469,7 @@ describe("invoke", () => {
 			});
 
 			const countService = createActor(countMachine);
-			countService.subscribe(state => {
+			countService.subscribe((state) => {
 				if ((state.children["count"]?.getSnapshot() as { context: number }).context === 2) {
 					done();
 				}
@@ -2634,6 +2658,7 @@ describe("invoke", () => {
 						one: "one",
 						two: "two",
 					});
+
 					done();
 				},
 			});
@@ -2663,8 +2688,10 @@ describe("invoke", () => {
 			},
 
 			after: {
-				// allow both invoked services to get a chance to send their events
-				// and don't depend on a potential race condition (with an immediate transition)
+				/*
+				 * allow both invoked services to get a chance to send their events
+				 * and don't depend on a potential race condition (with an immediate transition)
+				 */
 				10: ".three",
 			},
 
@@ -2709,6 +2736,7 @@ describe("invoke", () => {
 						one: "one",
 						two: "two",
 					});
+
 					done();
 				},
 			});
@@ -2717,8 +2745,10 @@ describe("invoke", () => {
 		});
 
 		it("should not invoke an actor if it gets stopped immediately by transitioning away in immediate microstep", () => {
-			// Since an actor will be canceled when the state machine leaves the invoking state
-			// it does not make sense to start an actor in a state that will be exited immediately
+			/*
+			 * Since an actor will be canceled when the state machine leaves the invoking state
+			 * it does not make sense to start an actor in a state that will be exited immediately
+			 */
 			let actorStarted = false;
 
 			const transientMachine = createMachine({
@@ -2747,8 +2777,10 @@ describe("invoke", () => {
 
 		// tslint:disable-next-line: max-line-length
 		it("should not invoke an actor if it gets stopped immediately by transitioning away in subsequent microstep", () => {
-			// Since an actor will be canceled when the state machine leaves the invoking state
-			// it does not make sense to start an actor in a state that will be exited immediately
+			/*
+			 * Since an actor will be canceled when the state machine leaves the invoking state
+			 * it does not make sense to start an actor in a state that will be exited immediately
+			 */
 			let actorStarted = false;
 
 			const transientMachine = createMachine({
@@ -2969,7 +3001,7 @@ describe("invoke", () => {
 			},
 		);
 
-		await new Promise<void>(res => {
+		await new Promise<void>((res) => {
 			const actor = createActor(machine);
 			actor.subscribe({ complete: () => res() });
 			actor.start();
@@ -2988,7 +3020,9 @@ describe("invoke", () => {
 								guard: ({ event }) => {
 									// invoke ID should not be 'someSrc'
 									const expectedType = "xstate.done.actor.0.(machine).a";
+
 									expect(event.type).toEqual(expectedType);
+
 									return event.type === expectedType;
 								},
 								target: "b",
@@ -3053,6 +3087,7 @@ describe("invoke", () => {
 			expect(createActor(machine).getSnapshot().children["0.machine.a"]).toBeDefined();
 		}
 	});
+
 	// https://github.com/statelyai/xstate/issues/464
 	it("xstate.done.actor events should only select onDone transition on the invoking state when invokee is referenced using a string", (_, done) => {
 		let counter = 0;
@@ -3107,6 +3142,7 @@ describe("invoke", () => {
 		// check within a macrotask so all promise-induced microtasks have a chance to resolve first
 		setTimeout(() => {
 			expect(counter).toEqual(1);
+
 			done();
 		}, 0);
 	});
@@ -3228,6 +3264,7 @@ describe("invoke", () => {
 		const service = createActor(machine).start();
 
 		service.send({ type: "FINISH" });
+
 		expect(disposed).toBe(true);
 	});
 
@@ -3262,6 +3299,7 @@ describe("invoke", () => {
 		const service = createActor(machine).start();
 
 		service.send({ type: "FINISH" });
+
 		expect(disposed).toBe(true);
 	});
 
@@ -3390,6 +3428,7 @@ describe("invoke", () => {
 		const actorRef = createActor(machine).start();
 		actorRef.send({ type: "NEXT" });
 		await sleep(3);
+
 		expect(actorRef.getSnapshot().status).toBe("done");
 	});
 });
@@ -3457,6 +3496,7 @@ describe("invoke input", () => {
 			invoke: {
 				src: fromCallback(({ input }) => {
 					expect((input as { responder: AnyObject }).responder.send).toBeDefined();
+
 					done();
 				}),
 				input: ({ self: itself }) => ({

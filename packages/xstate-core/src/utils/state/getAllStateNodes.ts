@@ -12,7 +12,7 @@ export function getAllStateNodes(stateNodes: Iterable<AnyStateNode>): Set<AnySta
 	for (const s of nodeSet) {
 		// if previously active, add existing child nodes
 		if (s.type === "compound" && (!adjList.get(s) || !adjList.get(s)!.size())) {
-			getInitialStateNodesWithTheirAncestors(s).forEach(sn => nodeSet.add(sn));
+			getInitialStateNodesWithTheirAncestors(s).forEach((sn) => nodeSet.add(sn));
 		} else {
 			if (s.type === "parallel") {
 				for (const child of getChildren(s)) {

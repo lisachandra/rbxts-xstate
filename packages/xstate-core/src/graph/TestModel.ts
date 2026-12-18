@@ -48,8 +48,8 @@ type GetPathOptions<
 	TInput,
 > = Partial<TraversalOptions<TSnapshot, TEvent, TInput>> & {
 	/**
-	 * Whether to allow deduplicate paths so that paths that are contained by
-	 * longer paths are included.
+	 * Whether to allow deduplicate paths so that paths that are contained by longer paths are
+	 * included.
 	 *
 	 * @default false
 	 */
@@ -57,21 +57,22 @@ type GetPathOptions<
 };
 
 /**
- * Creates a test model that represents an abstract model of a system under test
- * (SUT).
+ * Creates a test model that represents an abstract model of a system under test (SUT).
  *
- * The test model is used to generate test paths, which are used to verify that
- * states in the model are reachable in the SUT.
+ * The test model is used to generate test paths, which are used to verify that states in the model
+ * are reachable in the SUT.
  */
 export class TestModel<TSnapshot extends Snapshot<unknown>, TEvent extends EventObject, TInput> {
 	public options: TestModelOptions<TSnapshot, TEvent, TInput>;
 	public defaultTraversalOptions?: TraversalOptions<TSnapshot, TEvent, TInput>;
 	public getDefaultOptions(): TestModelOptions<TSnapshot, TEvent, TInput> {
 		return {
-			serializeState: state => simpleStringify(state) as SerializedSnapshot,
-			serializeEvent: event => simpleStringify(event) as SerializedEvent,
-			// For non-state-machine test models, we cannot identify
-			// separate transitions, so just use event type
+			serializeState: (state) => simpleStringify(state) as SerializedSnapshot,
+			serializeEvent: (event) => simpleStringify(event) as SerializedEvent,
+			/*
+			 * For non-state-machine test models, we cannot identify
+			 * separate transitions, so just use event type
+			 */
 			serializeTransition: (state, event) => `${simpleStringify(state)}|${event?.type}`,
 			events: [],
 			stateMatcher: (_, stateKey) => stateKey === "*",
@@ -163,7 +164,7 @@ export class TestModel<TSnapshot extends Snapshot<unknown>, TEvent extends Event
 			return `${typed}${propertyString}`;
 		}
 
-		const eventsString = statePath.steps.map(s => formatEvent(s.event)).join(" → ");
+		const eventsString = statePath.steps.map((s) => formatEvent(s.event)).join(" → ");
 		return {
 			...statePath,
 			test: (params: TestParam<TSnapshot, TEvent>) => this.testPath(statePath, params),
@@ -183,8 +184,8 @@ export class TestModel<TSnapshot extends Snapshot<unknown>, TEvent extends Event
 	}
 
 	/**
-	 * An array of adjacencies, which are objects that represent each `state`
-	 * with the `nextState` given the `event`.
+	 * An array of adjacencies, which are objects that represent each `state` with the `nextState`
+	 * given the `event`.
 	 */
 	public getAdjacencyMap(): AdjacencyMap<TSnapshot, TEvent> {
 		const adjMap = getAdjacencyMap(this.testLogic, this.options);
@@ -258,7 +259,7 @@ export class TestModel<TSnapshot extends Snapshot<unknown>, TEvent extends Event
 		resolvedOptions: TestModelOptions<TSnapshot, TEvent, TInput>,
 	) {
 		const states = params.states || {};
-		const stateTestKeys = Object.keys(states).filter(stateKey => {
+		const stateTestKeys = Object.keys(states).filter((stateKey) => {
 			return resolvedOptions.stateMatcher(state, stateKey as string);
 		});
 
@@ -307,7 +308,7 @@ function stateValuesEqual(a: StateValue | undefined, b: StateValue | undefined):
 	const aKeys = Object.keys(a);
 	const bKeys = Object.keys(b);
 
-	return aKeys.size() === bKeys.size() && aKeys.every(key => stateValuesEqual(a[key], b[key]));
+	return aKeys.size() === bKeys.size() && aKeys.every((key) => stateValuesEqual(a[key], b[key]));
 }
 
 function serializeMachineTransition(
@@ -336,8 +337,10 @@ function serializeMachineTransition(
 		| undefined,
 	{ serializeEvent }: { serializeEvent: (event: AnyEventObject) => string },
 ): string {
-	// TODO: the stateValuesEqual check here is very likely not exactly correct
-	// but I'm not sure what the correct check is and what this is trying to do
+	/*
+	 * TODO: the stateValuesEqual check here is very likely not exactly correct
+	 * but I'm not sure what the correct check is and what this is trying to do
+	 */
 	if (!event || (previousSnapshot && stateValuesEqual(previousSnapshot.value, snapshot.value))) {
 		return "";
 	}
@@ -350,29 +353,27 @@ function serializeMachineTransition(
 }
 
 /**
- * Creates a test model that represents an abstract model of a system under test
- * (SUT).
+ * Creates a test model that represents an abstract model of a system under test (SUT).
  *
- * The test model is used to generate test paths, which are used to verify that
- * states in the `machine` are reachable in the SUT.
+ * The test model is used to generate test paths, which are used to verify that states in the
+ * `machine` are reachable in the SUT.
  *
  * @example
- *
- * ```js
- * const toggleModel = createModel(toggleMachine).withEvents({
- * 	TOGGLE: {
- * 		exec: async page => {
- * 			await page.click("input");
+ * 	```js
+ * 	const toggleModel = createModel(toggleMachine).withEvents({
+ * 		TOGGLE: {
+ * 			exec: async (page) => {
+ * 				await page.click("input");
+ * 			},
  * 		},
- * 	},
- * });
- * ```
+ * 	});
+ * 	```;
  *
- * @param machine The state machine used to represent the abstract model.
- * @param options Options for the created test model:
+ * @param machine - The state machine used to represent the abstract model.
+ * @param options - Options for the created test model:
  *
- *   - `events`: an object mapping string event types (e.g., `SUBMIT`) to an event
- *       test config (e.g., `{exec: () => {...}, cases: [...]}`)
+ *   - `events`: an object mapping string event types (e.g., `SUBMIT`) to an event test config (e.g.,
+ *     `{exec: () => {...}, cases: [...]}`)
  */
 export function createTestModel<TMachine extends AnyStateMachine>(
 	machine: TMachine,
@@ -403,7 +404,7 @@ export function createTestModel<TMachine extends AnyStateMachine>(
 					? (state as AnyMachineSnapshot)._nodes.includes(machine.getStateNodeById(key))
 					: (state as AnyMachineSnapshot).matches(key);
 			},
-			events: state => {
+			events: (state) => {
 				const events: defined[] = (
 					typeIs(getEvents, "function") ? getEvents(state) : (getEvents ?? [])
 				) as never;
@@ -411,8 +412,8 @@ export function createTestModel<TMachine extends AnyStateMachine>(
 				return Array.flatMap(
 					__unsafe_getAllOwnEventDescriptors(state),
 					(eventType: string) => {
-						if (events.some(e => (e as EventObject).type === eventType)) {
-							return events.filter(e => (e as EventObject).type === eventType);
+						if (events.some((e) => (e as EventObject).type === eventType)) {
+							return events.filter((e) => (e as EventObject).type === eventType);
 						}
 
 						return [{ type: eventType } as any]; // TODO: fix types

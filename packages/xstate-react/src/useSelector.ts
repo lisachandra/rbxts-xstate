@@ -20,7 +20,7 @@ export function useSelector<
 	compare: (a: T, b: T) => boolean = defaultCompare,
 ): T {
 	const subscribe: SyncExternalStoreSubscribe = useCallback(
-		handleStoreChange => {
+		(handleStoreChange) => {
 			if (!actor) {
 				return () => {};
 			}

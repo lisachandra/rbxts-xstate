@@ -26,6 +26,7 @@ describe("events", () => {
 							actions: sendTo(
 								({ event }) => {
 									expect(event.sender).toBeDefined();
+
 									return event.sender;
 								},
 								{ type: "TOKEN" },
@@ -94,8 +95,10 @@ describe("nested transitions", () => {
 						states: {
 							hidden: {
 								on: {
-									// We want to assign the new password but remain in the hidden
-									// state
+									/*
+									 * We want to assign the new password but remain in the hidden
+									 * state
+									 */
 									changePassword: {
 										actions: "assignPassword",
 									},
@@ -133,6 +136,7 @@ describe("nested transitions", () => {
 		actorRef.send({ type: "changePassword", password });
 
 		const snapshot = actorRef.getSnapshot();
+
 		expect(snapshot.value).toEqual({ passwordField: "hidden" });
 		expect(snapshot.context).toEqual({ password, email: "" });
 	});

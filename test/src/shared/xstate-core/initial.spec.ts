@@ -10,7 +10,7 @@ import {
 } from "@rbxts/jest-globals";
 import { createActor, createMachine } from "@rbxts/xstate";
 
-describe("Initial states", () => {
+describe("initial states", () => {
 	it("should return the correct initial state", () => {
 		const machine = createMachine({
 			initial: "a",
@@ -29,6 +29,7 @@ describe("Initial states", () => {
 				leaf: {},
 			},
 		});
+
 		expect(createActor(machine).getSnapshot().value).toEqual({
 			a: { b: "c" },
 		});
@@ -74,6 +75,7 @@ describe("Initial states", () => {
 				},
 			},
 		});
+
 		expect(createActor(machine).getSnapshot().value).toEqual({
 			foo: { a: { b: "c" } },
 			bar: { a: { b: "c" } },
@@ -164,6 +166,7 @@ describe("Initial states", () => {
 				},
 			},
 		});
+
 		expect(createActor(machine).getSnapshot().value).toEqual({
 			one: {
 				foo: { a: { b: "c" } },

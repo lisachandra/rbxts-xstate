@@ -32,7 +32,7 @@ function simplifyEvents(
 	inspectionEvents: InspectionEvent[],
 	filter?: (ev: InspectionEvent) => boolean,
 ) {
-	return inspectionEvents.filter(filter ?? (() => true)).map(inspectionEvent => {
+	return inspectionEvents.filter(filter ?? (() => true)).map((inspectionEvent) => {
 		if (inspectionEvent.type === "@xstate.event") {
 			return {
 				type: inspectionEvent.type,
@@ -65,9 +65,9 @@ function simplifyEvents(
 				type: inspectionEvent.type,
 				value: (inspectionEvent.snapshot as AnyObject).value,
 				event: inspectionEvent.event,
-				transitions: inspectionEvent._transitions.map(t => ({
+				transitions: inspectionEvent._transitions.map((t) => ({
 					eventType: t.eventType,
-					target: t.target?.map(target => target.id) ?? [],
+					target: t.target?.map((target) => target.id) ?? [],
 				})),
 			};
 		}
@@ -78,6 +78,8 @@ function simplifyEvents(
 				action: inspectionEvent.action,
 			};
 		}
+
+		return inspectionEvent;
 	});
 }
 
@@ -103,7 +105,7 @@ describe("inspect", () => {
 		const events: InspectionEvent[] = [];
 
 		const actor = createActor(machine, {
-			inspect: ev => events.push(ev),
+			inspect: (ev) => events.push(ev),
 		});
 		actor.start();
 
@@ -111,7 +113,7 @@ describe("inspect", () => {
 		actor.send({ type: "NEXT" });
 
 		expect(
-			simplifyEvents(events, ev =>
+			simplifyEvents(events, (ev) =>
 				["@xstate.actor", "@xstate.event", "@xstate.snapshot"].includes(ev.type),
 			),
 		).toEqual([
@@ -232,7 +234,7 @@ describe("inspect", () => {
 
 		const actor = createActor(parentMachine, {
 			inspect: {
-				next: event => {
+				next: (event) => {
 					events.push(event);
 				},
 			},
@@ -241,10 +243,10 @@ describe("inspect", () => {
 		actor.start();
 		actor.send({ type: "load" });
 
-		await waitFor(actor, state => state.value === "success");
+		await waitFor(actor, (state) => state.value === "success");
 
 		expect(
-			simplifyEvents(events, ev =>
+			simplifyEvents(events, (ev) =>
 				["@xstate.actor", "@xstate.event", "@xstate.snapshot"].includes(ev.type),
 			),
 		).toEqual([
@@ -474,7 +476,7 @@ describe("inspect", () => {
 		const events: InspectionEvent[] = [];
 
 		createActor(machine, {
-			inspect: ev => {
+			inspect: (ev) => {
 				events.push(ev);
 			},
 		}).start();
@@ -683,7 +685,7 @@ describe("inspect", () => {
 		const events: InspectionEvent[] = [];
 
 		createActor(machine, {
-			inspect: ev => {
+			inspect: (ev) => {
 				events.push(ev);
 			},
 		}).start();
@@ -779,7 +781,7 @@ describe("inspect", () => {
 			},
 		});
 		const actorRef = createActor(machine, {
-			inspect: ev => events.push(ev),
+			inspect: (ev) => events.push(ev),
 		}).start();
 		actorRef.send({ type: "EV" });
 
@@ -855,7 +857,7 @@ describe("inspect", () => {
 			},
 		});
 		const actorRef = createActor(machine, {
-			inspect: ev => events.push(ev),
+			inspect: (ev) => events.push(ev),
 		}).start();
 		actorRef.send({ type: "EV" });
 
@@ -969,7 +971,7 @@ describe("inspect", () => {
 		});
 
 		const actor = createActor(machine, {
-			inspect: ev => {
+			inspect: (ev) => {
 				if (ev.type === "@xstate.action") {
 					events.push(ev);
 				}
@@ -979,7 +981,7 @@ describe("inspect", () => {
 		actor.start();
 		actor.send({ type: "event" });
 
-		expect(simplifyEvents(events, ev => ev.type === "@xstate.action")).toEqual([
+		expect(simplifyEvents(events, (ev) => ev.type === "@xstate.action")).toEqual([
 			{
 				action: {
 					params: undefined,
@@ -1022,10 +1024,11 @@ describe("inspect", () => {
 
 	it("@xstate.microstep inspection events should report no transitions if an unknown event was sent", () => {
 		const machine = createMachine({});
+
 		expect.assertions(1);
 
 		const actor = createActor(machine, {
-			inspect: ev => {
+			inspect: (ev) => {
 				if (ev.type === "@xstate.microstep") {
 					expect(ev._transitions).toHaveLength(0);
 				}
@@ -1040,7 +1043,7 @@ describe("inspect", () => {
 		const actor = createActor(createMachine({}));
 		const events: InspectionEvent[] = [];
 
-		actor.system.inspect(ev => {
+		actor.system.inspect((ev) => {
 			events.push(ev);
 		});
 
@@ -1063,7 +1066,7 @@ describe("inspect", () => {
 		const events: InspectionEvent[] = [];
 
 		actor.system.inspect({
-			next: ev => {
+			next: (ev) => {
 				events.push(ev);
 			},
 		});
@@ -1086,7 +1089,7 @@ describe("inspect", () => {
 		const actor = createActor(createMachine({}));
 		const events: InspectionEvent[] = [];
 
-		const sub = actor.system.inspect(ev => {
+		const sub = actor.system.inspect((ev) => {
 			events.push(ev);
 		});
 
@@ -1108,7 +1111,7 @@ describe("inspect", () => {
 		const events: InspectionEvent[] = [];
 
 		const sub = actor.system.inspect({
-			next: ev => {
+			next: (ev) => {
 				events.push(ev);
 			},
 		});

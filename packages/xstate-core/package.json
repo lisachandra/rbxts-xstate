@@ -1,54 +1,62 @@
 {
 	"name": "@rbxts/xstate",
 	"version": "5.20.2-rc.2",
+	"private": false,
 	"description": "Finite State Machines and Statecharts for the Modern Web. (Ported to Roblox-TS)",
-	"main": "out/init.luau",
-	"types": "out/index.d.ts",
+	"keywords": [
+		"finite automata",
+		"finite state machine",
+		"interpreter",
+		"scxml",
+		"state",
+		"state machine",
+		"statechart"
+	],
+	"homepage": "https://github.com/lisachandra/rbxts-xstate/tree/main/packages/xstate-core#readme",
+	"bugs": {
+		"url": "https://github.com/lisachandra/rbxts-xstate/issues"
+	},
+	"license": "MIT",
+	"contributors": [
+		"David Khourshid <davidkpiano@gmail.com>",
+		"lisachandra <lisachandra@proton.me>"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/lisachandra/rbxts-xstate.git"
+	},
 	"files": [
 		"out",
 		"default.project.json",
 		"!**/*.tsbuildinfo",
 		"!**/__tests__"
 	],
-	"keywords": [
-		"statechart",
-		"state machine",
-		"finite state machine",
-		"finite automata",
-		"scxml",
-		"state",
-		"interpreter"
-	],
+	"type": "module",
+	"main": "out/init.luau",
+	"types": "out/index.d.ts",
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
 	"scripts": {
-		"build": "shx rm -rf out && rbxtsc --verbose --allowCommentDirectives",
-		"dev": "shx rm -rf out && rbxtsc -w --allowCommentDirectives"
+		"build": "shx rm -rf out && sloptor build --type package --no-include --allowCommentDirectives",
+		"dev": "sloptor build --type package --no-include --watch --allowCommentDirectives",
+		"clean": "shx rm -rf out flamework.build .jest-roblox .rotor",
+		"prepare": "node ../../scripts/prepare.mjs"
 	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/lisachandra/rbxts-xstate.git"
-	},
-	"contributors": [
-		"David Khourshid <davidkpiano@gmail.com>",
-		"lisachandra <lisachandra@proton.me>"
-	],
-	"license": "MIT",
-	"bugs": {
-		"url": "https://github.com/lisachandra/rbxts-xstate/issues"
-	},
-	"homepage": "https://github.com/lisachandra/rbxts-xstate/tree/main/packages/xstate-core#readme",
 	"dependencies": {
-		"@rbxts/luau-polyfill": "^1.0.0",
-		"@rbxts/regexp": "^0.2.1-ts.4",
-		"@rbxts/services": "^1.0.0",
-		"@rbxts/whatwg-abort-controller": "^3.0.0-rc.3",
-		"@rbxts/whatwg-event-target": "^6.0.2-rc.3"
+		"@rbxts/luau-polyfill": "catalog:",
+		"@rbxts/regexp": "catalog:",
+		"@rbxts/services": "catalog:",
+		"@rbxts/whatwg-abort-controller": "catalog:",
+		"@rbxts/whatwg-event-target": "catalog:"
 	},
 	"devDependencies": {
-		"@rbxts/compiler-types": "^3.0.0-types.0",
-		"@rbxts/types": "^1.0.844",
-		"ajv": "^8.12.0",
-		"pkg-up": "^3.1.0",
-		"roblox-ts": "^3.0.0",
-		"shx": "^0.3.4"
+		"@isentinel/tsconfig": "catalog:",
+		"@lisachandra/types": "catalog:",
+		"@rbxts/compiler-types": "catalog:",
+		"@rbxts/types": "catalog:",
+		"shx": "catalog:",
+		"typescript": "catalog:"
 	}
 }

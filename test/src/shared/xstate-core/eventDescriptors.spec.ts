@@ -28,6 +28,7 @@ describe("event descriptors", () => {
 
 		const service = createActor(machine).start();
 		service.send({ type: "BAR" });
+
 		expect(service.getSnapshot().value).toBe("C");
 	});
 
@@ -48,6 +49,7 @@ describe("event descriptors", () => {
 
 		const service = createActor(machine).start();
 		service.send({ type: "NEXT" });
+
 		expect(service.getSnapshot().value).toBe("pass");
 	});
 
@@ -68,6 +70,7 @@ describe("event descriptors", () => {
 
 		const service = createActor(machine).start();
 		service.send({ type: "foo.bar" });
+
 		expect(service.getSnapshot().value).toBe("pass");
 	});
 
@@ -88,6 +91,7 @@ describe("event descriptors", () => {
 
 		const service = createActor(machine).start();
 		service.send({ type: "foo.bar.baz" });
+
 		expect(service.getSnapshot().value).toBe("pass");
 	});
 
@@ -111,6 +115,7 @@ describe("event descriptors", () => {
 
 		const service = createActor(machine).start();
 		service.send({ type: "foo.bar.baz" });
+
 		expect(service.getSnapshot().value).toBe("pass");
 	});
 
@@ -285,6 +290,7 @@ describe("event descriptors", () => {
 				`Infix wildcards in transition events are not allowed. Check the "*.event.*" transition.`,
 			],
 		]);
+
 		warnSpy.mockReset();
 
 		const actorRef2 = createActor(machine).start();
@@ -337,6 +343,7 @@ describe("event descriptors", () => {
 				`Wildcards can only be the last token of an event descriptor (e.g., "event.*") or the entire event descriptor ("*"). Check the "event*.bar.*" event.`,
 			],
 		]);
+
 		warnSpy.mockReset();
 
 		const actorRef2 = createActor(machine).start();

@@ -9,12 +9,10 @@ import { describeEachReactMode } from "./utils";
 /**
  * `useActor` must hand back one stable send closure per actor ref.
  *
- * The hook used to return `actorRef.send` unwrapped, so every
- * snapshot-triggered re-render minted a fresh closure: any effect keyed on
- * `[send, ...]` tore down and re-fired without bound, wedging hosts whose
- * scheduler re-enters renders on every transition. The wrapper in `useActor`
- * (see `src/useActor.ts`) now memoizes the send closure on `[actorRef]`; this
- * spec pins that contract.
+ * The hook used to return `actorRef.send` unwrapped, so every snapshot-triggered re-render minted a
+ * fresh closure: any effect keyed on `[send, ...]` tore down and re-fired without bound, wedging
+ * hosts whose scheduler re-enters renders on every transition. The wrapper in `useActor` (see
+ * `src/useActor.ts`) now memoizes the send closure on `[actorRef]`; this spec pins that contract.
  */
 const toggleMachine = createMachine({
 	id: "sendIdentityToggle",

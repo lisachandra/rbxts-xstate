@@ -45,7 +45,7 @@ function noop(_x: unknown) {
 	return;
 }
 
-describe("Raise events", () => {
+describe("raise events", () => {
 	it("should accept a valid event type", () => {
 		createMachine({
 			types: {} as {
@@ -336,7 +336,7 @@ describe("emitted", () => {
 
 		const actor = createActor(m);
 
-		actor.on("onClick", ev => {
+		actor.on("onClick", (ev) => {
 			ev.x satisfies number;
 
 			// @ts-expect-error
@@ -463,8 +463,10 @@ describe("states", () => {
 		});
 	});
 
-	// technically it wouldn't be a big problem accepting this, such transitions would just never be selected
-	// it's not worth complicating our types to support this though unless a strong argument is made in favor for this
+	/*
+	 * technically it wouldn't be a big problem accepting this, such transitions would just never be selected
+	 * it's not worth complicating our types to support this though unless a strong argument is made in favor for this
+	 */
 	it("should not accept a state handling an event type outside of the events accepted by the machine", () => {
 		const underlineState = {
 			on: {
@@ -819,11 +821,11 @@ describe("interpreter", () => {
 				},
 			}),
 		);
-		// TODO: RXJS tests
+		/* TODO: RXJS tests */
 		// @ts-ignore
 		const state = from(s);
 
-		state.subscribe(state => {
+		state.subscribe((state) => {
 			((_val: number) => {})(state.context.count);
 			// @ts-ignore
 			((_val: string) => {})(state.context.count);
@@ -1207,7 +1209,7 @@ describe("spawner in assign", () => {
 		}) {}
 
 		createParent({
-			spawnChild: spawn => spawn(createChild()),
+			spawnChild: (spawn) => spawn(createChild()),
 		});
 	});
 
@@ -1704,8 +1706,8 @@ describe("invoke", () => {
 					logic: typeof child;
 				};
 			},
+			// @ts-expect-error
 			invoke: {
-				// @ts-expect-error
 				id: "child",
 				src: "child",
 			},
@@ -1810,9 +1812,9 @@ describe("invoke", () => {
 					id: "myChild";
 				};
 			},
+			// @ts-expect-error
 			invoke: {
 				src: child2,
-				// @ts-expect-error
 				id: "myChild",
 			},
 		});
@@ -1828,9 +1830,9 @@ describe("invoke", () => {
 					logic: typeof child;
 				};
 			},
+			// @ts-expect-error
 			invoke: {
 				src: "child",
-				// @ts-expect-error
 				input: "hello",
 			},
 		});
@@ -1880,9 +1882,9 @@ describe("invoke", () => {
 					logic: typeof child;
 				};
 			},
+			// @ts-expect-error
 			invoke: {
 				src: "child",
-				// @ts-expect-error
 				input: math.random() > 0.5 ? "string" : 42,
 			},
 		});
@@ -1898,9 +1900,9 @@ describe("invoke", () => {
 					logic: typeof child;
 				};
 			},
+			// @ts-expect-error
 			invoke: {
 				src: "child",
-				// @ts-expect-error
 				input: () => "hello",
 			},
 		});
@@ -1933,9 +1935,9 @@ describe("invoke", () => {
 					logic: typeof child;
 				};
 			},
+			// @ts-expect-error
 			invoke: {
 				src: "child",
-				// @ts-expect-error
 				input: () => (math.random() > 0.5 ? 42 : "hello"),
 			},
 		});
@@ -1961,7 +1963,7 @@ describe("invoke", () => {
 	it("onDone should work with a service that uses strings for both targets", () => {
 		const machine = createMachine({
 			invoke: {
-				src: fromPromise(() => new Promise(resolve => resolve(1))),
+				src: fromPromise(() => new Promise((resolve) => resolve(1))),
 				onDone: [".a", ".b"],
 			},
 			initial: "a",
@@ -1971,13 +1973,14 @@ describe("invoke", () => {
 			},
 		});
 		noop(machine);
+
 		expect(true).toBeTruthy();
 	});
 
 	it("onDone should work with a service that uses transition objects for both targets", () => {
 		const machine = createMachine({
 			invoke: {
-				src: fromPromise(() => new Promise(resolve => resolve(1))),
+				src: fromPromise(() => new Promise((resolve) => resolve(1))),
 				onDone: [{ target: ".a" }, { target: ".b" }],
 			},
 			initial: "a",
@@ -1987,13 +1990,14 @@ describe("invoke", () => {
 			},
 		});
 		noop(machine);
+
 		expect(true).toBeTruthy();
 	});
 
 	it("onDone should work with a service that uses a string for one target and a transition object for another", () => {
 		const machine = createMachine({
 			invoke: {
-				src: fromPromise(() => new Promise(resolve => resolve(1))),
+				src: fromPromise(() => new Promise((resolve) => resolve(1))),
 				onDone: [{ target: ".a" }, ".b"],
 			},
 			initial: "a",
@@ -2003,6 +2007,7 @@ describe("invoke", () => {
 			},
 		});
 		noop(machine);
+
 		expect(true).toBeTruthy();
 	});
 
@@ -2138,7 +2143,7 @@ describe("actor implementations", () => {
 			},
 			{
 				actors: {
-					// TODO: ideally this shouldn't error
+					/* TODO: ideally this shouldn't error */
 					// @ts-expect-error
 					child: fromPromise(() => Promise.resolve("foo")),
 				},
@@ -2237,7 +2242,7 @@ describe("actor implementations", () => {
 			},
 			{
 				actors: {
-					// TODO: ideally this should be allowed
+					/* TODO: ideally this should be allowed */
 					// @ts-expect-error
 					child: createMachine({
 						types: {} as {
@@ -2376,7 +2381,7 @@ describe("actor implementations", () => {
 			},
 			{
 				actors: {
-					// the provided actor has to be able to handle all the event types that it might receive from the parent here
+					/* the provided actor has to be able to handle all the event types that it might receive from the parent here */
 					// @ts-expect-error
 					child: createMachine({
 						types: {} as {
@@ -2410,7 +2415,7 @@ describe("actor implementations", () => {
 			},
 			{
 				actors: {
-					// TODO: ideally this should be allowed since the provided actor is capable of handling all the event types that it might receive from the parent here
+					/* TODO: ideally this should be allowed since the provided actor is capable of handling all the event types that it might receive from the parent here */
 					// @ts-expect-error
 					child: createMachine({
 						types: {} as {
@@ -2878,9 +2883,9 @@ describe("actions", () => {
 			types: {} as {
 				actions: { type: "greet"; params: { name: string } } | { type: "poke" };
 			},
+			// @ts-expect-error
 			entry: {
 				type: "greet",
-				// @ts-expect-error
 				params: {},
 			},
 		});
@@ -3043,9 +3048,9 @@ describe("actions", () => {
 			types: {} as {
 				actions: { type: "greet"; params: { surname: string } } | { type: "poke" };
 			},
+			// @ts-expect-error
 			entry: {
 				type: "greet",
-				// @ts-expect-error
 				params: () => ({
 					surname: 100,
 				}),
@@ -3124,9 +3129,9 @@ describe("enqueueActions", () => {
 				actions: { type: "greet"; params: { name: string } } | { type: "poke" };
 			},
 			entry: enqueueActions(({ enqueue }) => {
+				// @ts-expect-error
 				enqueue({
 					type: "greet",
-					// @ts-expect-error
 					params: {},
 				});
 			}),
@@ -4289,19 +4294,21 @@ describe("fromCallback", () => {
 	});
 
 	it("should reject a start callback that is an async function", () => {
-		// it's important to not give a false impression that we support returning promises from this setup as we supported that in the past
-		// the problem is that people could accidentally~ use an async function for convenience purposes
-		// then we'd listen for the promise to resolve and cleanup that actor, closing the communication channel between parent and the child
-		//
-		// fromCallback(async ({ sendBack }) => {
-		//   const api = await getSomeWebApi(); // async function was used to conveniently use `await` here
-		//
-		//   // this didn't work as expected because this promise was completing almost asap
-		//   // so the parent was never able to receive those events sent to it
-		//   api.addEventListener('some_event', () => sendBack({ type: 'EV' }))
-		//
-		//   // implicit completion
-		// })
+		/*
+		 * it's important to not give a false impression that we support returning promises from this setup as we supported that in the past
+		 * the problem is that people could accidentally~ use an async function for convenience purposes
+		 * then we'd listen for the promise to resolve and cleanup that actor, closing the communication channel between parent and the child
+		 *
+		 * fromCallback(async ({ sendBack }) => {
+		 *   const api = await getSomeWebApi(); // async function was used to conveniently use `await` here
+		 *
+		 *   // this didn't work as expected because this promise was completing almost asap
+		 *   // so the parent was never able to receive those events sent to it
+		 *   api.addEventListener('some_event', () => sendBack({ type: 'EV' }))
+		 *
+		 *   // implicit completion
+		 * })
+		 */
 		createMachine({
 			invoke: {
 				src: fromCallback((async () => {}) as never),
@@ -4528,14 +4535,14 @@ it("fromPromise should not have issues with actors with emitted types", () => {
 	toPromise(actor);
 });
 
-it("UnknownActorRef should return a Snapshot-typed value from getSnapshot()", () => {
+it("unknownActorRef should return a Snapshot-typed value from getSnapshot()", () => {
 	const actor: UnknownActorRef = createEmptyActor();
 
 	// @ts-expect-error
 	actor.getSnapshot().status === "FOO";
 });
 
-it("Actor<T> should be assignable to ActorRefFromLogic<T>", () => {
+it("actor<T> should be assignable to ActorRefFromLogic<T>", () => {
 	const logic = createMachine({});
 
 	class ActorThing<T extends AnyActorLogic> {

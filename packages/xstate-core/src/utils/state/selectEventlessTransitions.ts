@@ -14,7 +14,7 @@ export function selectEventlessTransitions(
 
 	for (const stateNode of atomicStates) {
 		const statesToSearch = Array.concat([stateNode], getProperAncestors(stateNode, undefined));
-		statesToSearch.some(s => {
+		statesToSearch.some((s) => {
 			if (!s.always) {
 				return false;
 			}

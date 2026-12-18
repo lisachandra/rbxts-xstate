@@ -7,7 +7,7 @@ import { resolveActionsAndContext } from "./resolveActionsAndContext";
 import { exitStates } from "./exitStates";
 import { enterStates } from "./enterStates";
 
-/** https://www.w3.org/TR/scxml/#microstepProcedure */
+/** Https://www.w3.org/TR/scxml/#microstepProcedure */
 export function microstep(
 	transitions: Array<AnyTransitionDefinition>,
 	currentSnapshot: AnyMachineSnapshot,
@@ -49,7 +49,7 @@ export function microstep(
 		nextState,
 		event,
 		actorScope,
-		Array.flatMap(filteredTransitions, t => t.actions),
+		Array.flatMap(filteredTransitions, (t) => t.actions),
 		internalQueue,
 		undefined,
 	);
@@ -75,7 +75,7 @@ export function microstep(
 			actorScope,
 			Array.flatMap(
 				Array.sort(nextStateNodes, (a, b) => b.order - a.order),
-				state => state.exit,
+				(state) => state.exit,
 			),
 			internalQueue,
 			undefined,
@@ -95,8 +95,10 @@ export function microstep(
 			historyValue,
 		});
 	} catch (e) {
-		// TODO: Refactor this once proper error handling is implemented.
-		// See https://github.com/statelyai/rfcs/pull/4
+		/*
+		 * TODO: Refactor this once proper error handling is implemented.
+		 * See https://github.com/statelyai/rfcs/pull/4
+		 */
 		throw e;
 	}
 }

@@ -554,8 +554,8 @@ describe("parallel states", () => {
 		},
 	};
 
-	Object.keys(expected).forEach(fromState => {
-		Object.keys(expected[fromState]).forEach(eventTypes => {
+	Object.keys(expected).forEach((fromState) => {
+		Object.keys(expected[fromState]).forEach((eventTypes) => {
 			const toState = expected[fromState][eventTypes];
 
 			it(`should go from ${fromState} to ${JSON.stringify(toState)} on ${eventTypes}`, () => {
@@ -618,6 +618,7 @@ describe("parallel states", () => {
 	it("should work with regions without states", () => {
 		const actorRef = createActor(flatParallelMachine).start();
 		actorRef.send({ type: "E" });
+
 		expect(actorRef.getSnapshot().value).toEqual({
 			foo: {},
 			bar: {},
@@ -679,6 +680,7 @@ describe("parallel states", () => {
 				},
 			},
 		});
+
 		expect(createActor(machine).getSnapshot().value).toEqual({
 			OUTER1: "B",
 			OUTER2: {
@@ -763,7 +765,7 @@ describe("parallel states", () => {
 	});
 
 	it("should execute actions of the initial transition of a parallel region when entering the initial state nodes of a machine", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			type: "parallel",
@@ -786,7 +788,7 @@ describe("parallel states", () => {
 	});
 
 	it("should execute actions of the initial transition of a parallel region when the parallel state is targeted with an explicit transition", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			initial: "a",
@@ -954,6 +956,7 @@ describe("parallel states", () => {
 			});
 
 			const actorRef = createActor(machine).start();
+
 			expect(() => {
 				actorRef.send({
 					type: "UPDATE",

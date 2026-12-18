@@ -1,0 +1,78 @@
+diff --git a/dist/run-D5ZrjPEA.mjs b/dist/run-D5ZrjPEA.mjs
+index b8bce9b1031f8d30a9fbe45f74942ba21a006fb3..218f446de584677f8f4887a6308169f6b3c636b7 100644
+--- a/dist/run-D5ZrjPEA.mjs
++++ b/dist/run-D5ZrjPEA.mjs
+@@ -22255,13 +22255,6 @@ function resolveInstancePath(file, resolver) {
+ * @returns The mount-owning DataModel paths, in stage order when nothing matches.
+ */
+ function collectJobRoots(job, mappings) {
+-	for (const testFile of job.testFiles) {
+-		const cleaned = testFile.replaceAll("\\", "/");
+-		for (const mapping of mappings) {
+-			const prefix = mapping.fsPath.replaceAll("\\", "/");
+-			if (cleaned === prefix || cleaned.startsWith(`${prefix}/`)) return [mapping.dataModelPath];
+-		}
+-	}
+ 	const resolver = {
+ 		mappings,
+ 		rootDirectory: job.config.rootDir
+@@ -22271,6 +22264,13 @@ function collectJobRoots(job, mappings) {
+ 		const instancePath = resolveInstancePath(outDirectory, resolver);
+ 		if (instancePath !== void 0) return [instancePath];
+ 	}
++	for (const testFile of job.testFiles) {
++		const cleaned = testFile.replaceAll("\\", "/");
++		for (const mapping of mappings) {
++			const prefix = mapping.fsPath.replaceAll("\\", "/");
++			if (cleaned === prefix || cleaned.startsWith(`${prefix}/`)) return [mapping.dataModelPath];
++		}
++	}
+ 	return mappings.map((mapping) => mapping.dataModelPath);
+ }
+ /**
+@@ -22609,11 +22609,11 @@ end
+ 	end
+ 
+ 	local argv = {
++		testPathIgnorePatterns = if Context.ignorePatterns ~= nil and #Context.ignorePatterns > 0 then Context.ignorePatterns else nil,
+ 		ci = Context.ci == true,
+ 		verbose = Context.verbose == true,
+ 		testPathPattern = Context.pattern,
+ 		testNamePattern = Context.testNamePattern,
+-		testPathIgnorePatterns = Context.ignorePatterns,
+ 		setupFiles = setupFiles,
+ 	}
+ 
+@@ -22784,12 +22784,15 @@ function projectNestedPackage({ instancePrefix, nested, packageDirectory, stageD
+ 		recursive: true
+ 	});
+ 	const nestedInstance = `${instancePrefix}/${nested.name}`;
+-	const nestedDestination = path$1.join(stageDirectory, nestedInstance);
++	const sourceStats = nodeFs.statSync(nested.sourceDirectory, { throwIfNoEntry: false });
++	const isModel = sourceStats?.isFile() === true;
++	const nestedDestination = path$1.join(stageDirectory, isModel ? `${nestedInstance}${path$1.extname(nested.sourceDirectory)}` : nestedInstance);
+ 	nodeFs.rmSync(nestedDestination, {
+ 		force: true,
+ 		recursive: true
+ 	});
+ 	copyDeref(nested.sourceDirectory, nestedDestination);
++	if (isModel) return;
+ 	return {
+ 		dataModelPath: nestedInstance,
+ 		fsPath: nested.sourceDirectory
+@@ -22818,12 +22821,13 @@ function flattenNestedProjects({ directory, instancePrefix, mappings, stageDirec
+ 			});
+ 			continue;
+ 		}
+-		mappings.push(projectNestedPackage({
++		const mapping = projectNestedPackage({
+ 			instancePrefix,
+ 			nested,
+ 			packageDirectory,
+ 			stageDirectory
+-		}));
++		});
++		if (mapping !== void 0) mappings.push(mapping);
+ 	}
+ }
+ /**

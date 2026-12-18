@@ -1,18 +1,21 @@
 {
-	"extends": "../tsconfig.options.json",
+	"extends": "../tsconfig.json",
 	"compilerOptions": {
-		"tsBuildInfoFile": "out/tsconfig.tsbuildinfo",
-		"typeRoots": ["node_modules/@rbxts", "src/types"],
-		"baseUrl": "src",
-		"rootDir": "src",
-		"outDir": "out",
-		"declaration": false,
-		"declarationMap": false,
+		"paths": {
+			"*": ["./src/*"]
+		},
 		"plugins": [
 			{
 				"transform": "rbxts-transformer-xstate"
 			}
 		]
 	},
-	"exclude": ["out"]
+	"references": [
+		{
+			"path": "../packages/xstate-core"
+		},
+		{
+			"path": "../packages/xstate-react"
+		}
+	]
 }

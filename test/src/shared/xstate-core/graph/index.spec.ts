@@ -125,7 +125,8 @@ describe("events", () => {
 		const testedEvents: defined[] = [];
 
 		const testModel = createTestModel(testMachine, {
-			events: state => state.context.values.map(value => ({ type: "EVENT", value }) as const),
+			events: (state) =>
+				state.context.values.map((value) => ({ type: "EVENT", value }) as const),
 		});
 
 		const paths = testModel.getShortestPaths();
@@ -179,7 +180,7 @@ describe("state limiting", () => {
 		const testModel = createTestModel(machine);
 
 		const testPaths = testModel.getShortestPaths({
-			stopWhen: state => {
+			stopWhen: (state) => {
 				return state.context.count >= 5;
 			},
 		});
@@ -230,7 +231,7 @@ describe("test model options", () => {
 
 		await testUtils.testModel(model, {
 			states: {
-				"*": state => {
+				"*": (state) => {
 					testedStates.push(state.value);
 				},
 			},
@@ -243,6 +244,7 @@ describe("test model options", () => {
 // https://github.com/statelyai/xstate/issues/1538
 it("tests transitions", async () => {
 	expect.assertions(2);
+
 	const machine = createMachine({
 		initial: "first",
 		states: {
@@ -256,12 +258,12 @@ it("tests transitions", async () => {
 	const model = createTestModel(machine);
 
 	const paths = model.getShortestPaths({
-		toState: state => state.matches("second"),
+		toState: (state) => state.matches("second"),
 	});
 
 	await paths[0].test({
 		events: {
-			NEXT: step => {
+			NEXT: (step) => {
 				expect(step).toHaveProperty("event");
 				expect(step).toHaveProperty("state");
 			},
@@ -270,7 +272,7 @@ it("tests transitions", async () => {
 });
 
 // https://github.com/statelyai/xstate/issues/982
-it("Event in event executor should contain payload from case", async () => {
+it("event in event executor should contain payload from case", async () => {
 	const machine = createMachine({
 		initial: "first",
 		states: {
@@ -290,14 +292,14 @@ it("Event in event executor should contain payload from case", async () => {
 	});
 
 	const paths = model.getShortestPaths({
-		toState: state => state.matches("second"),
+		toState: (state) => state.matches("second"),
 	});
 
 	await model.testPath(
 		paths[0],
 		{
 			events: {
-				NEXT: step => {
+				NEXT: (step) => {
 					expect(step.event).toEqual({
 						type: "NEXT",
 						payload: 10,
@@ -312,8 +314,10 @@ it("Event in event executor should contain payload from case", async () => {
 
 describe("state tests", () => {
 	it("should test states", async () => {
-		// a (1)
-		// a -> b (2)
+		/*
+		 * a (1)
+		 * a -> b (2)
+		 */
 		expect.assertions(2);
 
 		const machine = createMachine({
@@ -330,10 +334,10 @@ describe("state tests", () => {
 
 		await testUtils.testModel(model, {
 			states: {
-				a: state => {
+				a: (state) => {
 					expect(state.value).toEqual("a");
 				},
-				b: state => {
+				b: (state) => {
 					expect(state.value).toEqual("b");
 				},
 			},
@@ -341,9 +345,11 @@ describe("state tests", () => {
 	});
 
 	it("should test wildcard state for non-matching states", async () => {
-		// a (1)
-		// a -> b (2)
-		// a -> c (2)
+		/*
+		 * a (1)
+		 * a -> b (2)
+		 * a -> c (2)
+		 */
 		expect.assertions(4);
 
 		const machine = createMachine({
@@ -361,13 +367,13 @@ describe("state tests", () => {
 
 		await testUtils.testModel(model, {
 			states: {
-				"a": state => {
+				"a": (state) => {
 					expect(state.value).toEqual("a");
 				},
-				"b": state => {
+				"b": (state) => {
 					expect(state.value).toEqual("b");
 				},
-				"*": state => {
+				"*": (state) => {
 					expect(state.value).toEqual("c");
 				},
 			},
@@ -396,20 +402,24 @@ describe("state tests", () => {
 
 		await testUtils.testModel(model, {
 			states: {
-				"a": state => {
+				"a": (state) => {
 					testedStateValues.push("a");
+
 					expect(state.value).toEqual("a");
 				},
-				"b": state => {
+				"b": (state) => {
 					testedStateValues.push("b");
+
 					expect(state.matches("b")).toBe(true);
 				},
-				"b.b1": state => {
+				"b.b1": (state) => {
 					testedStateValues.push("b.b1");
+
 					expect(state.value).toEqual({ b: "b1" });
 				},
 			},
 		});
+
 		expect(testedStateValues).toEqual(["a", "b", "b.b1"]);
 	});
 
@@ -424,14 +434,14 @@ describe("state tests", () => {
 				},
 			},
 		}).createMachine({
-			context: x => ({
+			context: (x) => ({
 				name: x.input.name,
 			}),
 			initial: "checking",
 			states: {
 				checking: {
 					always: [
-						{ guard: x => x.context.name.size() > 3, target: "longName" },
+						{ guard: (x) => x.context.name.size() > 3, target: "longName" },
 						{ target: "shortName" },
 					],
 				},
@@ -446,12 +456,12 @@ describe("state tests", () => {
 			input: { name: "ed" },
 		});
 
-		expect(path1[0].steps.map(s => s.state.value)).toEqual(["shortName"]);
+		expect(path1[0].steps.map((s) => s.state.value)).toEqual(["shortName"]);
 
 		const path2 = model.getShortestPaths({
 			input: { name: "edward" },
 		});
 
-		expect(path2[0].steps.map(s => s.state.value)).toEqual(["longName"]);
+		expect(path2[0].steps.map((s) => s.state.value)).toEqual(["longName"]);
 	});
 });

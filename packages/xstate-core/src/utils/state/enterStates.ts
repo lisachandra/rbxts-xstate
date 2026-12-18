@@ -29,9 +29,11 @@ export function enterStates(
 ) {
 	let nextSnapshot = currentSnapshot;
 	const statesToEnter = new Set<AnyStateNode>();
-	// those are states that were directly targeted or indirectly targeted by the explicit target
-	// in other words, those are states for which initial actions should be executed
-	// when we target `#deep_child` initial actions of its ancestors shouldn't be executed
+	/*
+	 * those are states that were directly targeted or indirectly targeted by the explicit target
+	 * in other words, those are states for which initial actions should be executed
+	 * when we target `#deep_child` initial actions of its ancestors shouldn't be executed
+	 */
 	const statesForDefaultEntry = new Set<AnyStateNode>();
 	computeEntrySet(filteredTransitions, historyValue, statesForDefaultEntry, statesToEnter);
 
@@ -73,7 +75,7 @@ export function enterStates(
 			actorScope,
 			actions,
 			internalQueue,
-			stateNodeToEnter.getInvoke().map(invokeDef => invokeDef.id),
+			stateNodeToEnter.getInvoke().map((invokeDef) => invokeDef.id),
 		);
 
 		if (stateNodeToEnter.type === "final") {

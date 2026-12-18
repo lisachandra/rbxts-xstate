@@ -33,7 +33,7 @@ export function formatTransition(
 		toJSON: () => ({
 			...transition,
 			source: `#${stateNode.id}`,
-			target: target ? target.map(t => `#${t.id}`) : undefined,
+			target: target ? target.map((t) => `#${t.id}`) : undefined,
 		}),
 	};
 

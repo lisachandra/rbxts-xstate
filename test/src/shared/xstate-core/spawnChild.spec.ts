@@ -97,7 +97,7 @@ describe("spawnChild action", () => {
 	});
 
 	it("should handle a dynamic id", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const child = createMachine({
 			on: {

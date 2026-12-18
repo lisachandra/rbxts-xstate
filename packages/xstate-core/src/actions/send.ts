@@ -102,8 +102,10 @@ function resolveSendTo(
 		else if (resolvedTarget === SpecialTargets.Internal) {
 			targetActorRef = actorScope.self;
 		} else if (String.startsWith(resolvedTarget, "#_")) {
-			// SCXML compatibility: https://www.w3.org/TR/scxml/#SCXMLEventProcessor
-			// #_invokeid. If the target is the special term '#_invokeid', where invokeid is the invokeid of an SCXML session that the sending session has created by <invoke>, the Processor must add the event to the external queue Is(that, ion.)
+			/*
+			 * SCXML compatibility: https://www.w3.org/TR/scxml/#SCXMLEventProcessor
+			 * #_invokeid. If the target is the special term '#_invokeid', where invokeid is the invokeid of an SCXML session that the sending session has created by <invoke>, the Processor must add the event to the external queue Is(that, ion.)
+			 */
 			targetActorRef = (snapshot.children as AnyObject)[
 				String.slice(resolvedTarget, 2 + 1)
 			] as never;
@@ -158,8 +160,10 @@ function executeSendTo(
 		delay: number | undefined;
 	},
 ) {
-	// this forms an outgoing events queue
-	// thanks to that the recipient actors are able to read the *updated* snapshot value of the sender
+	/*
+	 * this forms an outgoing events queue
+	 * thanks to that the recipient actors are able to read the *updated* snapshot value of the sender
+	 */
 	actorScope.defer(() => {
 		const { to, event, delay, id } = params;
 		if (typeIs(delay, "number")) {
@@ -168,8 +172,10 @@ function executeSendTo(
 		}
 		actorScope.system._relay(
 			actorScope.self,
-			// at this point, in a deferred task, it should already be mutated by retryResolveSendTo
-			// if it initially started as a string
+			/*
+			 * at this point, in a deferred task, it should already be mutated by retryResolveSendTo
+			 * if it initially started as a string
+			 */
 			to,
 			event.type === XSTATE_ERROR
 				? createErrorActorEvent(actorScope.self.id, event["data" as never])
@@ -192,9 +198,8 @@ export interface SendToAction<
 /**
  * Sends an event to an actor.
  *
- * @param actor The `ActorRef` to send the event to.
- * @param event The event to send, or an expression that evaluates to the event
- *   to send
+ * @param actor - The `ActorRef` to send the event to.
+ * @param event - The event to send, or an expression that evaluates to the event to send
  * @param options Send action options
  *
  *   - `id` - The unique send event identifier (used with `cancel()`).
@@ -263,8 +268,8 @@ export function sendTo<
 /**
  * Sends an event to this machine's parent.
  *
- * @param event The event to send to the parent machine.
- * @param options Options to pass into the send event.
+ * @param event - The event to send to the parent machine.
+ * @param options - Options to pass into the send event.
  */
 export function sendParent<
 	TContext extends MachineContext,
@@ -301,8 +306,8 @@ type Target<
 /**
  * Forwards (sends) an event to the `target` actor.
  *
- * @param target The target actor to forward the event to.
- * @param options Options to pass into the send action creator.
+ * @param target - The target actor to forward the event to.
+ * @param options - Options to pass into the send action creator.
  */
 export function forwardTo<
 	TContext extends MachineContext,

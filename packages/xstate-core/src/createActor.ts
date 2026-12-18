@@ -65,18 +65,20 @@ const defaultOptions = {
 };
 
 /**
- * An Actor is a running process that can receive events, send events and change
- * its behavior based on the events it receives, which can cause effects outside
- * of the actor. When you run a state machine, it becomes an actor.
+ * An Actor is a running process that can receive events, send events and change its behavior based
+ * on the events it receives, which can cause effects outside of the actor. When you run a state
+ * machine, it becomes an actor.
  */
-export class Actor<TLogic extends AnyActorLogic>
-	implements ActorRef<SnapshotFrom<TLogic>, EventFromLogic<TLogic>, EmittedFrom<TLogic>>
-{
+export class Actor<TLogic extends AnyActorLogic> implements ActorRef<
+	SnapshotFrom<TLogic>,
+	EventFromLogic<TLogic>,
+	EmittedFrom<TLogic>
+> {
 	/** The current internal state of the actor. */
 	private _snapshot!: SnapshotFrom<TLogic>;
 	/**
-	 * The clock that is responsible for setting and clearing timeouts, such as
-	 * delayed events and transitions.
+	 * The clock that is responsible for setting and clearing timeouts, such as delayed events and
+	 * transitions.
 	 */
 	public clock: Clock;
 	public options: Readonly<ActorOptions<TLogic>>;
@@ -121,11 +123,10 @@ export class Actor<TLogic extends AnyActorLogic>
 	public src: string | AnyActorLogic;
 
 	/**
-	 * Creates a new actor instance for the given logic with the provided
-	 * options, if any.
+	 * Creates a new actor instance for the given logic with the provided options, if any.
 	 *
-	 * @param logic The logic to create an actor from
-	 * @param options Actor options
+	 * @param logic - The logic to create an actor from
+	 * @param options - Actor options
 	 */
 	constructor(
 		public logic: TLogic,
@@ -164,11 +165,11 @@ export class Actor<TLogic extends AnyActorLogic>
 			id: this.id,
 			sessionId: this.sessionId,
 			logger: this.logger,
-			defer: fn => {
+			defer: (fn) => {
 				this._deferred.push(fn);
 			},
 			system: this.system,
-			stopChild: child => {
+			stopChild: (child) => {
 				if (child._parent !== this) {
 					throw new Error(
 						`Cannot stop child actor ${child.id} of ${this.id} because it is not a child`,
@@ -176,7 +177,7 @@ export class Actor<TLogic extends AnyActorLogic>
 				}
 				(child["_stop" as never] as Callback)(child);
 			},
-			emit: emittedEvent => {
+			emit: (emittedEvent) => {
 				const listeners = this.eventListeners.get(
 					(emittedEvent as AnyObject).type as string,
 				);
@@ -196,7 +197,7 @@ export class Actor<TLogic extends AnyActorLogic>
 					}
 				}
 			},
-			actionExecutor: action => {
+			actionExecutor: (action) => {
 				const exec = () => {
 					this._actorScope.system._sendInspectionEvent({
 						type: "@xstate.action",
@@ -225,8 +226,10 @@ export class Actor<TLogic extends AnyActorLogic>
 			},
 		};
 
-		// Ensure that the send method is bound to this Actor instance
-		// if destructured
+		/*
+		 * Ensure that the send method is bound to this Actor instance
+		 * if destructured
+		 */
 		this.send = bind(true, this["send" as never], this);
 
 		this.system._sendInspectionEvent({
@@ -254,9 +257,11 @@ export class Actor<TLogic extends AnyActorLogic>
 					: persistedState
 				: this.logic.getInitialSnapshot(this._actorScope, this.options?.input);
 		} catch (err) {
-			// if we get here then it means that we assign a value to this._snapshot that is not of the correct type
-			// we can't get the true `TSnapshot & { status: 'error'; }`, it's impossible
-			// so right now this is a lie of sorts
+			/*
+			 * if we get here then it means that we assign a value to this._snapshot that is not of the correct type
+			 * we can't get the true `TSnapshot & { status: 'error'; }`, it's impossible
+			 * so right now this is a lie of sorts
+			 */
 			this._snapshot = {
 				status: "error",
 				trace: debug.traceback("\n"),
@@ -280,11 +285,13 @@ export class Actor<TLogic extends AnyActorLogic>
 			try {
 				deferredFn();
 			} catch (err) {
-				// this error can only be caught when executing *initial* actions
-				// it's the only time when we call actions provided by the user through those deferreds
-				// when the actor is already running we always execute them synchronously while transitioning
-				// no "builtin deferred" should actually throw an error since they are either safe
-				// or the control flow is passed through the mailbox and errors should be caught by the `_process` used by the mailbox
+				/*
+				 * this error can only be caught when executing *initial* actions
+				 * it's the only time when we call actions provided by the user through those deferreds
+				 * when the actor is already running we always execute them synchronously while transitioning
+				 * no "builtin deferred" should actually throw an error since they are either safe
+				 * or the control flow is passed through the mailbox and errors should be caught by the `_process` used by the mailbox
+				 */
 				table.clear(this._deferred);
 				this._snapshot = {
 					...(snapshot as object),
@@ -306,12 +313,14 @@ export class Actor<TLogic extends AnyActorLogic>
 				}
 				break;
 			case "done":
-				// next observers are meant to be notified about done snapshots
-				// this can be seen as something that is different from how observable work
-				// but with observables `complete` callback is called without any arguments
-				// it's more ergonomic for XState to treat a done snapshot as a "next" value
-				// and the completion event as something that is separate,
-				// something that merely follows emitting that done snapshot
+				/*
+				 * next observers are meant to be notified about done snapshots
+				 * this can be seen as something that is different from how observable work
+				 * but with observables `complete` callback is called without any arguments
+				 * it's more ergonomic for XState to treat a done snapshot as a "next" value
+				 * and the completion event as something that is separate,
+				 * something that merely follows emitting that done snapshot
+				 */
 				for (const observer of this.observers) {
 					try {
 						observer.next?.(snapshot);
@@ -347,60 +356,55 @@ export class Actor<TLogic extends AnyActorLogic>
 	 * Subscribe an observer to an actor’s snapshot values.
 	 *
 	 * @remarks
-	 * The observer will receive the actor’s snapshot value when it is emitted.
-	 * The observer can be:
+	 *   The observer will receive the actor’s snapshot value when it is emitted. The observer can
+	 *   be:
 	 *
-	 * - A plain function that receives the latest snapshot, or
-	 * - An observer object whose `.next(snapshot)` method receives the latest
-	 *   snapshot
-	 *
-	 * @example
-	 *
-	 * ```ts
-	 * // Observer as a plain function
-	 * const subscription = actor.subscribe(snapshot => {
-	 * 	console.log(snapshot);
-	 * });
-	 * ```
+	 *   - A plain function that receives the latest snapshot, or
+	 *   - An observer object whose `.next(snapshot)` method receives the latest snapshot
 	 *
 	 * @example
-	 *
-	 * ```ts
-	 * // Observer as an object
-	 * const subscription = actor.subscribe({
-	 * 	next(snapshot) {
+	 * 	```ts
+	 * 	// Observer as a plain function
+	 * 	const subscription = actor.subscribe((snapshot) => {
 	 * 		console.log(snapshot);
+	 * 	});
+	 * 	```;
+	 *
+	 * @example
+	 * 	```ts
+	 * 	// Observer as an object
+	 * 	const subscription = actor.subscribe({
+	 * 	next(snapshot) {
+	 * 	console.log(snapshot);
 	 * 	},
 	 * 	error(err) {
-	 * 		// ...
+	 * 	// ...
 	 * 	},
 	 * 	complete() {
-	 * 		// ...
+	 * 	// ...
 	 * 	},
-	 * });
-	 * ```
+	 * 	});
+	 * 	```
 	 *
-	 * The return value of `actor.subscribe(observer)` is a subscription object
-	 * that has an `.unsubscribe()` method. You can call
-	 * `subscription.unsubscribe()` to unsubscribe the observer:
+	 * 	The return value of `actor.subscribe(observer)` is a subscription object
+	 * 	that has an `.unsubscribe()` method. You can call
+	 * 	`subscription.unsubscribe()` to unsubscribe the observer:
 	 *
 	 * @example
-	 *
-	 * ```ts
-	 * const subscription = actor.subscribe(snapshot => {
+	 * 	```ts
+	 * 	const subscription = actor.subscribe((snapshot) => {
 	 * 	// ...
-	 * });
+	 * 	});
 	 *
-	 * // Unsubscribe the observer
-	 * subscription.unsubscribe();
-	 * ```
+	 * 	// Unsubscribe the observer
+	 * 	subscription.unsubscribe();
+	 * 	```
 	 *
-	 * When the actor is stopped, all of its observers will automatically be
-	 * unsubscribed.
+	 * 	When the actor is stopped, all of its observers will automatically be
+	 * 	unsubscribed.
 	 *
-	 * @param observer - Either a plain function that receives the latest
-	 *   snapshot, or an observer object whose `.next(snapshot)` method receives
-	 *   the latest snapshot
+	 * @param observer - Either a plain function that receives the latest snapshot, or an observer
+	 *   object whose `.next(snapshot)` method receives the latest snapshot.
 	 */
 	public subscribe(observer: Observer<SnapshotFrom<TLogic>>): Subscription;
 	public subscribe(
@@ -514,8 +518,10 @@ export class Actor<TLogic extends AnyActorLogic>
 
 		switch (status) {
 			case "done":
-				// a state machine can be "done" upon initialization (it could reach a final state using initial microsteps)
-				// we still need to complete observers, flush deferreds etc
+				/*
+				 * a state machine can be "done" upon initialization (it could reach a final state using initial microsteps)
+				 * we still need to complete observers, flush deferreds etc
+				 */
 				this.update(this._snapshot, initEvent as unknown as EventFromLogic<TLogic>);
 				// TODO: rethink cleanup of observers, mailbox, etc
 				return this;
@@ -543,9 +549,11 @@ export class Actor<TLogic extends AnyActorLogic>
 			}
 		}
 
-		// TODO: this notifies all subscribers but usually this is redundant
-		// there is no real change happening here
-		// we need to rethink if this needs to be refactored
+		/*
+		 * TODO: this notifies all subscribers but usually this is redundant
+		 * there is no real change happening here
+		 * we need to rethink if this needs to be refactored
+		 */
 		this.update(this._snapshot, initEvent as unknown as EventFromLogic<TLogic>);
 
 		if (this.options.devTools) {
@@ -648,11 +656,13 @@ export class Actor<TLogic extends AnyActorLogic>
 			this.system._relay(this, this._parent, createErrorActorEvent(this.id, err));
 		}
 	}
-	// TODO: atm children don't belong entirely to the actor so
-	// in a way - it's not even super aware of them
-	// so we can't stop them from here but we really should!
-	// right now, they are being stopped within the machine's transition
-	// but that could throw and leave us with "orphaned" active actors
+	/*
+	 * TODO: atm children don't belong entirely to the actor so
+	 * in a way - it's not even super aware of them
+	 * so we can't stop them from here but we really should!
+	 * right now, they are being stopped within the machine's transition
+	 * but that could throw and leave us with "orphaned" active actors
+	 */
 	private _stopProcedure(): this {
 		if (this._processingStatus !== ProcessingStatus.Running) {
 			// Actor already stopped; do nothing
@@ -664,10 +674,12 @@ export class Actor<TLogic extends AnyActorLogic>
 
 		// TODO: mailbox.reset
 		this.mailbox.clear();
-		// TODO: after `stop` we must prepare ourselves for receiving events again
-		// events sent *after* stop signal must be queued
-		// it seems like this should be the common behavior for all of our consumers
-		// so perhaps this should be unified somehow for all of them
+		/*
+		 * TODO: after `stop` we must prepare ourselves for receiving events again
+		 * events sent *after* stop signal must be queued
+		 * it seems like this should be the common behavior for all of our consumers
+		 * so perhaps this should be unified somehow for all of them
+		 */
 		this.mailbox = new Mailbox(bind(false, this["_process" as never], this));
 
 		this._processingStatus = ProcessingStatus.Stopped;
@@ -696,7 +708,7 @@ export class Actor<TLogic extends AnyActorLogic>
 	/**
 	 * Sends an event to the running Actor to trigger a transition.
 	 *
-	 * @param event The event to send
+	 * @param event - The event to send.
 	 */
 	public send(event: EventFromLogic<TLogic>) {
 		if (isDevelopment && typeIs(event, "string")) {
@@ -718,13 +730,10 @@ export class Actor<TLogic extends AnyActorLogic>
 	 * Obtain the internal state of the actor, which can be persisted.
 	 *
 	 * @remarks
-	 * The internal state can be persisted from any actor, not only machines.
-	 *
-	 * Note that the persisted state is not the same as the snapshot from
-	 * {@link Actor.getSnapshot}. Persisted state represents the internal state
-	 * of the actor, while snapshots represent the actor's last emitted value.
-	 *
-	 * Can be restored with {@link ActorOptions.state}
+	 *   The internal state can be persisted from any actor, not only machines. Note that the
+	 *   persisted state is not the same as the snapshot from {@link Actor.getSnapshot}. Persisted
+	 *   state represents the internal state of the actor, while snapshots represent the actor's
+	 *   last emitted value. Can be restored with {@link ActorOptions.state}
 	 * @see https://stately.ai/docs/persistence
 	 */
 	public getPersistedSnapshot(options?: unknown): Snapshot<unknown> {
@@ -739,13 +748,10 @@ export class Actor<TLogic extends AnyActorLogic>
 	 * Read an actor’s snapshot synchronously.
 	 *
 	 * @remarks
-	 * The snapshot represent an actor's last emitted value.
-	 *
-	 * When an actor receives an event, its internal state may change. An actor
-	 * may emit a snapshot when a state transition occurs.
-	 *
-	 * Note that some actors, such as callback actors generated with
-	 * `fromCallback`, will not emit snapshots.
+	 *   The snapshot represent an actor's last emitted value. When an actor receives an event, its
+	 *   internal state may change. An actor may emit a snapshot when a state transition occurs.
+	 *   Note that some actors, such as callback actors generated with `fromCallback`, will not emit
+	 *   snapshots.
 	 * @see {@link Actor.subscribe} to subscribe to an actor’s snapshot values.
 	 * @see {@link Actor.getPersistedSnapshot} to persist the internal state of an actor (which is more than just a snapshot).
 	 */
@@ -761,42 +767,39 @@ export type RequiredActorOptionsKeys<TLogic extends AnyActorLogic> =
 	undefined extends InputFrom<TLogic> ? never : "input";
 
 /**
- * Creates a new actor instance for the given actor logic with the provided
- * options, if any.
+ * Creates a new actor instance for the given actor logic with the provided options, if any.
  *
  * @remarks
- * When you create an actor from actor logic via `createActor(logic)`, you
- * implicitly create an actor system where the created actor is the root actor.
- * Any actors spawned from this root actor and its descendants are part of that
- * actor system.
+ *   When you create an actor from actor logic via `createActor(logic)`, you implicitly create an
+ *   actor system where the created actor is the root actor. Any actors spawned from this root actor
+ *   and its descendants are part of that actor system.
  * @example
+ * 	```ts
+ * 	import { createActor } from "@rbxts/xstate";
+ * 	import { someActorLogic } from "./someActorLogic";
  *
- * ```ts
- * import { createActor } from "@rbxts/xstate";
- * import { someActorLogic } from "./someActorLogic";
+ * 	// Creating the actor, which implicitly creates an actor system with itself as the root actor
+ * 	const actor = createActor(someActorLogic);
  *
- * // Creating the actor, which implicitly creates an actor system with itself as the root actor
- * const actor = createActor(someActorLogic);
- *
- * actor.subscribe(snapshot => {
+ * 	actor.subscribe((snapshot) => {
  * 	console.log(snapshot);
- * });
+ * 	});
  *
- * // Actors must be started by calling `actor.start()`, which will also start the actor system.
- * actor.start();
+ * 	// Actors must be started by calling `actor.start()`, which will also start the actor system.
+ * 	actor.start();
  *
- * // Actors can receive events
- * actor.send({ type: "someEvent" });
+ * 	// Actors can receive events
+ * 	actor.send({ type: "someEvent" });
  *
- * // You can stop root actors by calling `actor.stop()`, which will also stop the actor system and all actors in that system.
- * actor.stop();
- * ```
+ * 	// You can stop root actors by calling `actor.stop()`, which will also stop the actor system and all actors in that system.
+ * 	actor.stop();
+ * 	```
  *
- * @param logic - The actor logic to create an actor from. For a state machine
- *   actor logic creator, see {@link createMachine}. Other actor logic creators
- *   include {@link fromCallback}, {@link fromEventObservable},
- *   {@link fromObservable}, {@link fromPromise}, and {@link fromTransition}.
- * @param options - Actor options
+ * @param logic - The actor logic to create an actor from. For a state machine actor logic creator,
+ *   see {@link createMachine}. Other actor logic creators include {@link fromCallback},
+ *   {@link fromEventObservable}, {@link fromObservable}, {@link fromPromise}, and
+ *   {@link fromTransition}.
+ * @param options - Actor options.
  */
 export function createActor<TLogic extends AnyActorLogic>(
 	logic: TLogic,
@@ -813,10 +816,9 @@ export function createActor<TLogic extends AnyActorLogic>(
 }
 
 /**
- * Creates a new Interpreter instance for the given machine with the provided
- * options, if any.
+ * Creates a new Interpreter instance for the given machine with the provided options, if any.
  *
- * @deprecated Use `createActor` instead
+ * @deprecated Use `createActor` instead.
  * @alias
  */
 export const interpret = createActor;

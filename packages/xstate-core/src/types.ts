@@ -9,6 +9,7 @@ import type { Actor, ProcessingStatus } from "./createActor";
 import type { Guard, GuardPredicate, UnknownGuard } from "./guards";
 import type { Spawner } from "./createSpawner";
 import type { AnyActorSystem, Clock } from "./createSystem";
+import Symbol from "./utils/polyfill/symbol";
 
 // this is needed to make JSDoc `@link` work properly
 import type { SimulatedClock } from "./SimulatedClock";
@@ -36,19 +37,16 @@ export type GetParameterizedParams<T extends ParameterizedObject | undefined> = 
 
 /**
  * @remarks
- * `T | unknown` reduces to `unknown` and that can be problematic when it comes
- * to contextual typing. It especially is a problem when the union has a
- * function member, like here:
+ *   `T | unknown` reduces to `unknown` and that can be problematic when it comes to contextual
+ *   typing. It especially is a problem when the union has a function member, like here:
  *
- * ```ts
- * declare function test(
- * 	cbOrVal: ((arg: number) => unknown) | unknown,
- * ): void;
- * test(arg => {}); // oops, implicit any
- * ```
+ *   ```ts
+ *   declare function test(cbOrVal: ((arg: number) => unknown) | unknown): void;
+ *   test((arg) => {}); // oops, implicit any
+ *   ```
  *
- * This type can be used to avoid this problem. This union represents the same
- * value space as `unknown`.
+ *   This type can be used to avoid this problem. This union represents the same value space as
+ *   `unknown`.
  */
 export type NonReducibleUnknown = {} | null | undefined;
 export type AnyFunction = (...args: any[]) => any;
@@ -80,10 +78,12 @@ export type Equals<A1, A2> =
 		: false;
 export type IsAny<T> = Equals<T, any>;
 export type Cast<A, B> = A extends B ? A : B;
-// @TODO: we can't use native `NoInfer` as we need those:
-// https://github.com/microsoft/TypeScript/pull/61092
-// https://github.com/microsoft/TypeScript/pull/61077
-// but even with those fixes native NoInfer still doesn't work - further issues have to be reproduced and fixed
+/*
+ * @TODO: we can't use native `NoInfer` as we need those:
+ * https://github.com/microsoft/TypeScript/pull/61092
+ * https://github.com/microsoft/TypeScript/pull/61077
+ * but even with those fixes native NoInfer still doesn't work - further issues have to be reproduced and fixed
+ */
 export type DoNotInfer<T> = [T][T extends any ? 0 : any];
 /** @deprecated Use the built-in `NoInfer` type instead */
 export type NoInfer<T> = DoNotInfer<T>;
@@ -245,8 +245,10 @@ export type Action<
 	TDelay extends string,
 	TEmitted extends EventObject,
 > =
-	// TODO: consider merging `NoRequiredParams` and `WithDynamicParams` into one
-	// this way we could iterate over `TAction` (and `TGuard` in the `Guard` type) once and not twice
+	/*
+	 * TODO: consider merging `NoRequiredParams` and `WithDynamicParams` into one
+	 * this way we could iterate over `TAction` (and `TGuard` in the `Guard` type) once and not twice
+	 */
 	| NoRequiredParams<TAction>
 	| WithDynamicParams<TContext, TExpressionEvent, TAction>
 	| ActionFunction<
@@ -294,13 +296,11 @@ export interface StateValueMap {
 }
 
 /**
- * The string or object representing the state value relative to the parent
- * state node.
+ * The string or object representing the state value relative to the parent state node.
  *
  * @remarks
- * - For a child atomic state node, this is a string, e.g., `"pending"`.
- * - For complex state nodes, this is an object, e.g., `{ success:
- *   "someChildState" }`.
+ *   - For a child atomic state node, this is a string, e.g., `"pending"`.
+ *   - For complex state nodes, this is an object, e.g., `{ success: "someChildState" }`.
  */
 export type StateValue = string | StateValueMap;
 
@@ -343,16 +343,16 @@ export interface InitialTransitionConfig<
 	TGuard extends ParameterizedObject,
 	TDelay extends string,
 > extends TransitionConfig<
-		TContext,
-		TEvent,
-		TEvent,
-		TActor,
-		TAction,
-		TGuard,
-		TDelay,
-		TODO, // TEmitted
-		TODO // TMeta
-	> {
+	TContext,
+	TEvent,
+	TEvent,
+	TActor,
+	TAction,
+	TGuard,
+	TDelay,
+	TODO, // TEmitted
+	TODO // TMeta
+> {
 	target: string;
 }
 
@@ -385,10 +385,7 @@ export interface InvokeDefinition<
 	src: AnyActorLogic | string;
 
 	input?: Mapper<TContext, TEvent, NonReducibleUnknown, TEvent> | NonReducibleUnknown;
-	/**
-	 * The transition to take upon the invoked child machine reaching its final
-	 * top-level state.
-	 */
+	/** The transition to take upon the invoked child machine reaching its final top-level state. */
 	onDone?:
 		| string
 		| SingleOrArray<
@@ -404,10 +401,7 @@ export interface InvokeDefinition<
 					TMeta
 				>
 		  >;
-	/**
-	 * The transition to take upon the invoked child machine sending an error
-	 * event.
-	 */
+	/** The transition to take upon the invoked child machine sending an error event. */
 	onError?:
 		| string
 		| SingleOrArray<
@@ -594,28 +588,26 @@ type DistributeActors<
 			| Compute<
 					{
 						systemId?: string;
-						/**
-						 * The source of the machine to be invoked, or the
-						 * machine itself.
-						 */
+						/** The source of the machine to be invoked, or the machine itself. */
 						src: TSrc;
 
 						/**
-						 * The unique identifier for the invoked machine. If not
-						 * specified, this will be the machine's own `id`, or
-						 * the URL (from `src`).
+						 * The unique identifier for the invoked machine. If not specified, this
+						 * will be the machine's own `id`, or the URL (from `src`).
 						 */
 						id?: TSpecificActor["id"];
 
-						// TODO: currently we do not enforce required inputs here
-						// in a sense, we shouldn't - they could be provided within the `implementations` object
-						// how do we verify if the required input has been provided?
+						/*
+						 * TODO: currently we do not enforce required inputs here
+						 * in a sense, we shouldn't - they could be provided within the `implementations` object
+						 * how do we verify if the required input has been provided?
+						 */
 						input?:
 							| Mapper<TContext, TEvent, InputFrom<TSpecificActor["logic"]>, TEvent>
 							| InputFrom<TSpecificActor["logic"]>;
 						/**
-						 * The transition to take upon the invoked child machine
-						 * reaching its final top-level state.
+						 * The transition to take upon the invoked child machine reaching its final
+						 * top-level state.
 						 */
 						onDone?:
 							| string
@@ -633,8 +625,8 @@ type DistributeActors<
 									>
 							  >;
 						/**
-						 * The transition to take upon the invoked child machine
-						 * sending an error event.
+						 * The transition to take upon the invoked child machine sending an error
+						 * event.
 						 */
 						onError?:
 							| string
@@ -749,23 +741,19 @@ export type InvokeConfig<
 			>
 		: {
 				/**
-				 * The unique identifier for the invoked machine. If not
-				 * specified, this will be the machine's own `id`, or the URL
-				 * (from `src`).
+				 * The unique identifier for the invoked machine. If not specified, this will be the
+				 * machine's own `id`, or the URL (from `src`).
 				 */
 				id?: string;
 
 				systemId?: string;
-				/**
-				 * The source of the machine to be invoked, or the machine
-				 * itself.
-				 */
+				/** The source of the machine to be invoked, or the machine itself. */
 				src: AnyActorLogic | string; // TODO: fix types
 
 				input?: Mapper<TContext, TEvent, NonReducibleUnknown, TEvent> | NonReducibleUnknown;
 				/**
-				 * The transition to take upon the invoked child machine
-				 * reaching its final top-level state.
+				 * The transition to take upon the invoked child machine reaching its final
+				 * top-level state.
 				 */
 				onDone?:
 					| string
@@ -782,10 +770,7 @@ export type InvokeConfig<
 								TMeta
 							>
 					  >;
-				/**
-				 * The transition to take upon the invoked child machine sending
-				 * an error event.
-				 */
+				/** The transition to take upon the invoked child machine sending an error event. */
 				onError?:
 					| string
 					| SingleOrArray<
@@ -854,19 +839,15 @@ export interface StateNodeConfig<
 	 * - `'compound'` - nested child state nodes (XOR)
 	 * - `'parallel'` - orthogonal nested child state nodes (AND)
 	 * - `'history'` - history state node
-	 * - `'final'` - final state node
+	 * - `'final'` - final state node.
 	 */
 	type?: "atomic" | "compound" | "parallel" | "final" | "history";
 	/**
-	 * Indicates whether the state node is a history state node, and what type
-	 * of history: shallow, deep, true (shallow), false (none), undefined
-	 * (none)
+	 * Indicates whether the state node is a history state node, and what type of history: shallow,
+	 * deep, true (shallow), false (none), undefined (none).
 	 */
 	history?: "shallow" | "deep" | boolean | undefined;
-	/**
-	 * The mapping of state node keys to their state node configurations
-	 * (recursive).
-	 */
+	/** The mapping of state node keys to their state node configurations (recursive). */
 	states?:
 		| StatesConfig<
 				TContext,
@@ -882,8 +863,8 @@ export interface StateNodeConfig<
 		  >
 		| undefined;
 	/**
-	 * The services to invoke upon entering this state node. These services will
-	 * be stopped upon exiting this state node.
+	 * The services to invoke upon entering this state node. These services will be stopped upon
+	 * exiting this state node.
 	 */
 	invoke?: SingleOrArray<
 		InvokeConfig<TContext, TEvent, TActor, TAction, TGuard, TDelay, TEmitted, TMeta>
@@ -895,11 +876,9 @@ export interface StateNodeConfig<
 	/** The action(s) to be executed upon exiting the state node. */
 	exit?: Actions<TContext, TEvent, TEvent, undefined, TActor, TAction, TGuard, TDelay, TEmitted>;
 	/**
-	 * The potential transition(s) to be taken upon reaching a final child state
-	 * node.
+	 * The potential transition(s) to be taken upon reaching a final child state node.
 	 *
-	 * This is equivalent to defining a `[done(id)]` transition on this state
-	 * node's `on` property.
+	 * This is equivalent to defining a `[done(id)]` transition on this state node's `on` property.
 	 */
 	onDone?:
 		| string
@@ -918,16 +897,12 @@ export interface StateNodeConfig<
 		  >
 		| undefined;
 	/**
-	 * The mapping (or array) of delays (in milliseconds) to their potential
-	 * transition(s). The delayed transitions are taken after the specified
-	 * delay in an interpreter.
+	 * The mapping (or array) of delays (in milliseconds) to their potential transition(s). The
+	 * delayed transitions are taken after the specified delay in an interpreter.
 	 */
 	after?: DelayedTransitions<TContext, TEvent, TActor, TAction, TGuard, TDelay>;
 
-	/**
-	 * An eventless transition that is always taken when this state node is
-	 * active.
-	 */
+	/** An eventless transition that is always taken when this state node is active. */
 	always?: TransitionConfigOrTarget<
 		TContext,
 		TEvent,
@@ -940,34 +915,24 @@ export interface StateNodeConfig<
 		TMeta
 	>;
 	parent?: StateNode<TContext, TEvent>;
-	/**
-	 * The meta data associated with this state node, which will be returned in
-	 * State instances.
-	 */
+	/** The meta data associated with this state node, which will be returned in State instances. */
 	meta?: TMeta;
 	/**
-	 * The output data sent with the "xstate.done.state._id_" event if this is a
-	 * final state node.
+	 * The output data sent with the "xstate.done.state._id_" event if this is a final state node.
 	 *
-	 * The output data will be evaluated with the current `context` and placed
-	 * on the `.data` property of the event.
+	 * The output data will be evaluated with the current `context` and placed on the `.data`
+	 * property of the event.
 	 */
 	output?: Mapper<TContext, TEvent, unknown, TEvent> | NonReducibleUnknown;
 	/**
-	 * The unique ID of the state node, which can be referenced as a transition
-	 * target via the `#id` syntax.
+	 * The unique ID of the state node, which can be referenced as a transition target via the `#id`
+	 * syntax.
 	 */
 	id?: string | undefined;
-	/**
-	 * The order this state node appears. Corresponds to the implicit document
-	 * order.
-	 */
+	/** The order this state node appears. Corresponds to the implicit document order. */
 	order?: number;
 
-	/**
-	 * The tags for this state node, which are accumulated into the `state.tags`
-	 * property.
-	 */
+	/** The tags for this state node, which are accumulated into the `state.tags` property. */
 	tags?: SingleOrArray<TTag>;
 	/** A text description of the state node */
 	description?: string;
@@ -1032,8 +997,10 @@ export interface StateNodeDefinition<TContext extends MachineContext, TEvent ext
 	tags: string[];
 }
 
-export interface StateMachineDefinition<TContext extends MachineContext, TEvent extends EventObject>
-	extends StateNodeDefinition<TContext, TEvent> {}
+export interface StateMachineDefinition<
+	TContext extends MachineContext,
+	TEvent extends EventObject,
+> extends StateNodeDefinition<TContext, TEvent> {}
 
 export type AnyStateNode = StateNode<any, any>;
 
@@ -1063,27 +1030,31 @@ export type AnyStateMachine = StateMachine<
 
 export type AnyStateConfig = StateConfig<any, AnyEventObject>;
 
-export interface AtomicStateNodeConfig<TContext extends MachineContext, TEvent extends EventObject>
-	extends StateNodeConfig<
-		TContext,
-		TEvent,
-		TODO,
-		TODO,
-		TODO,
-		TODO,
-		TODO,
-		TODO,
-		TODO, // emitted
-		TODO // meta
-	> {
+export interface AtomicStateNodeConfig<
+	TContext extends MachineContext,
+	TEvent extends EventObject,
+> extends StateNodeConfig<
+	TContext,
+	TEvent,
+	TODO,
+	TODO,
+	TODO,
+	TODO,
+	TODO,
+	TODO,
+	TODO, // emitted
+	TODO // meta
+> {
 	initial?: undefined;
 	parallel?: false | undefined;
 	states?: undefined;
 	onDone?: undefined;
 }
 
-export interface HistoryStateNodeConfig<TContext extends MachineContext, TEvent extends EventObject>
-	extends AtomicStateNodeConfig<TContext, TEvent> {
+export interface HistoryStateNodeConfig<
+	TContext extends MachineContext,
+	TEvent extends EventObject,
+> extends AtomicStateNodeConfig<TContext, TEvent> {
 	history: "shallow" | "deep" | true;
 	target: string | undefined;
 }
@@ -1195,9 +1166,11 @@ type MachineImplementationsDelays<TTypes extends StateMachineTypes> = {
 	[K in TTypes["delays"]]?: DelayConfig<
 		TTypes["context"],
 		TTypes["events"],
-		// delays in referenced send actions might use specific `TAction`
-		// delays executed by auto-generated send actions related to after transitions won't have that
-		// since they are effectively implicit inline actions
+		/*
+		 * delays in referenced send actions might use specific `TAction`
+		 * delays executed by auto-generated send actions related to after transitions won't have that
+		 * since they are effectively implicit inline actions
+		 */
 		undefined,
 		TTypes["events"]
 	>;
@@ -1332,17 +1305,19 @@ export interface MachineTypes<
 	TEmitted extends EventObject,
 	TMeta extends MetaObject,
 > extends SetupTypes<
-		TContext,
-		TEvent,
-		// in machine types we currently don't support `TChildren`
-		// and IDs can still be configured through `TActor['id']`
-		never,
-		TTag,
-		TInput,
-		TOutput,
-		TEmitted,
-		TMeta
-	> {
+	TContext,
+	TEvent,
+	/*
+	 * in machine types we currently don't support `TChildren`
+	 * and IDs can still be configured through `TActor['id']`
+	 */
+	never,
+	TTag,
+	TInput,
+	TOutput,
+	TEmitted,
+	TMeta
+> {
 	actors?: TActor;
 	actions?: TAction;
 	guards?: TGuard;
@@ -1375,23 +1350,28 @@ export type Transitions<TContext extends MachineContext, TEvent extends EventObj
 	TransitionDefinition<TContext, TEvent>
 >;
 
-export interface DoneActorEvent<TOutput = unknown, TId extends string = string>
-	extends EventObject {
+export interface DoneActorEvent<
+	TOutput = unknown,
+	TId extends string = string,
+> extends EventObject {
 	type: `xstate.done.actor.${TId}`;
 	output: TOutput;
 	actorId: TId;
 }
 
-export interface ErrorActorEvent<TErrorData = unknown, TId extends string = string>
-	extends EventObject {
+export interface ErrorActorEvent<
+	TErrorData = unknown,
+	TId extends string = string,
+> extends EventObject {
 	type: `xstate.error.actor.${TId}`;
 	error: TErrorData;
 	trace: string;
 	actorId: TId;
 }
 
-export interface SnapshotEvent<TSnapshot extends Snapshot<unknown> = Snapshot<unknown>>
-	extends EventObject {
+export interface SnapshotEvent<
+	TSnapshot extends Snapshot<unknown> = Snapshot<unknown>,
+> extends EventObject {
 	type: `xstate.snapshot.${string}`;
 	snapshot: TSnapshot;
 }
@@ -1527,25 +1507,29 @@ export type Mapper<
 	>;
 }) => TResult;
 
-export interface TransitionDefinition<TContext extends MachineContext, TEvent extends EventObject>
-	extends Omit<
-		TransitionConfig<
-			TContext,
-			TEvent,
-			TEvent,
-			TODO,
-			TODO,
-			TODO,
-			TODO,
-			TODO, // TEmitted
-			TODO // TMeta
-		>,
-		| "target"
-		// `guard` is correctly rejected by `extends` here and `actions` should be too
-		// however, `any` passed to `TransitionConfig` as `TAction` collapses its `.actions` to `any` and it's accidentally allowed here
-		// it doesn't exactly have to be incorrect, we are overriding this here anyway but it looks like a lucky accident rather than smth done on purpose
-		| "guard"
-	> {
+export interface TransitionDefinition<
+	TContext extends MachineContext,
+	TEvent extends EventObject,
+> extends Omit<
+	TransitionConfig<
+		TContext,
+		TEvent,
+		TEvent,
+		TODO,
+		TODO,
+		TODO,
+		TODO,
+		TODO, // TEmitted
+		TODO // TMeta
+	>,
+	| "target"
+	/*
+	 * `guard` is correctly rejected by `extends` here and `actions` should be too
+	 * however, `any` passed to `TransitionConfig` as `TAction` collapses its `.actions` to `any` and it's accidentally allowed here
+	 * it doesn't exactly have to be incorrect, we are overriding this here anyway but it looks like a lucky accident rather than smth done on purpose
+	 */
+	| "guard"
+> {
 	target: ReadonlyArray<StateNode<TContext, TEvent>> | undefined;
 	source: StateNode<TContext, TEvent>;
 	actions: readonly UnknownAction[];
@@ -1619,27 +1603,24 @@ export interface StateConfig<TContext extends MachineContext, TEvent extends Eve
 
 export interface ActorOptions<TLogic extends AnyActorLogic> {
 	/**
-	 * The clock that is responsible for setting and clearing timeouts, such as
-	 * delayed events and transitions.
+	 * The clock that is responsible for setting and clearing timeouts, such as delayed events and
+	 * transitions.
 	 *
 	 * @remarks
-	 * You can create your own “clock”. The clock interface is an object with
-	 * two functions/methods:
+	 *   You can create your own “clock”. The clock interface is an object with two
+	 *   functions/methods:
 	 *
-	 * - `setTimeout` - same arguments as `window.setTimeout(fn, timeout)`
-	 * - `clearTimeout` - same arguments as `window.clearTimeout(id)`
-	 *
-	 * By default, the native `setTimeout` and `clearTimeout` functions are
-	 * used.
-	 *
-	 * For testing, XState provides `SimulatedClock`.
+	 *   - `setTimeout` - same arguments as `window.setTimeout(fn, timeout)`
+	 *   - `clearTimeout` - same arguments as `window.clearTimeout(id)` By default, the native
+	 *     `setTimeout` and `clearTimeout` functions are used. For testing, XState provides
+	 *     `SimulatedClock`.
 	 * @see {@link Clock}
 	 * @see {@link SimulatedClock}
 	 */
 	clock?: Clock;
 	/**
-	 * Specifies the logger to be used for `log(...)` actions. Defaults to the
-	 * native `console.log(...)` method.
+	 * Specifies the logger to be used for `log(...)` actions. Defaults to the native
+	 * `console.log(...)` method.
 	 */
 	logger?: (...args: any[]) => void;
 	parent?: AnyActorRef;
@@ -1659,13 +1640,11 @@ export interface ActorOptions<TLogic extends AnyActorLogic> {
 	 * Initializes actor logic from a specific persisted internal state.
 	 *
 	 * @remarks
-	 * If the state is compatible with the actor logic, when the actor is
-	 * started it will be at that persisted state. Actions from machine actors
-	 * will not be re-executed, because they are assumed to have been already
-	 * executed. However, invocations will be restarted, and spawned actors will
-	 * be restored recursively.
-	 *
-	 * Can be generated with {@link Actor.getPersistedSnapshot}.
+	 *   If the state is compatible with the actor logic, when the actor is started it will be at
+	 *   that persisted state. Actions from machine actors will not be re-executed, because they are
+	 *   assumed to have been already executed. However, invocations will be restarted, and spawned
+	 *   actors will be restored recursively. Can be generated with
+	 *   {@link Actor.getPersistedSnapshot}.
 	 * @see https://stately.ai/docs/persistence
 	 */
 	snapshot?: Snapshot<unknown>;
@@ -1677,85 +1656,81 @@ export interface ActorOptions<TLogic extends AnyActorLogic> {
 	src?: string | AnyActorLogic;
 
 	/**
-	 * A callback function or observer object which can be used to inspect actor
-	 * system updates.
+	 * A callback function or observer object which can be used to inspect actor system updates.
 	 *
 	 * @remarks
-	 * If a callback function is provided, it can accept an inspection event
-	 * argument. The types of inspection events that can be observed include:
+	 *   If a callback function is provided, it can accept an inspection event argument. The types
+	 *   of inspection events that can be observed include:
 	 *
-	 * - `@xstate.actor` - An actor ref has been created in the system
-	 * - `@xstate.event` - An event was sent from a source actor ref to a target
-	 *   actor ref in the system
-	 * - `@xstate.snapshot` - An actor ref emitted a snapshot due to a received
-	 *   event
+	 *   - `@xstate.actor` - An actor ref has been created in the system
+	 *   - `@xstate.event` - An event was sent from a source actor ref to a target actor ref in the
+	 *     system
+	 *   - `@xstate.snapshot` - An actor ref emitted a snapshot due to a received event
 	 *
 	 * @example
+	 * 	```ts
+	 * 	import { createMachine } from "@rbxts/xstate";
 	 *
-	 * ```ts
-	 * import { createMachine } from "@rbxts/xstate";
-	 *
-	 * const machine = createMachine({
+	 * 	const machine = createMachine({
 	 * 	// ...
-	 * });
+	 * 	});
 	 *
-	 * const actor = createActor(machine, {
-	 * 	inspect: inspectionEvent => {
-	 * 		if (inspectionEvent.actorRef === actor) {
-	 * 			// This event is for the root actor
-	 * 		}
+	 * 	const actor = createActor(machine, {
+	 * 	inspect: (inspectionEvent) => {
+	 * 	if (inspectionEvent.actorRef === actor) {
+	 * 	// This event is for the root actor
+	 * 	}
 	 *
-	 * 		if (inspectionEvent.type === "@xstate.actor") {
-	 * 			console.log(inspectionEvent.actorRef);
-	 * 		}
+	 * 	if (inspectionEvent.type === "@xstate.actor") {
+	 * 	console.log(inspectionEvent.actorRef);
+	 * 	}
 	 *
-	 * 		if (inspectionEvent.type === "@xstate.event") {
-	 * 			console.log(inspectionEvent.sourceRef);
-	 * 			console.log(inspectionEvent.actorRef);
-	 * 			console.log(inspectionEvent.event);
-	 * 		}
+	 * 	if (inspectionEvent.type === "@xstate.event") {
+	 * 	console.log(inspectionEvent.sourceRef);
+	 * 	console.log(inspectionEvent.actorRef);
+	 * 	console.log(inspectionEvent.event);
+	 * 	}
 	 *
-	 * 		if (inspectionEvent.type === "@xstate.snapshot") {
-	 * 			console.log(inspectionEvent.actorRef);
-	 * 			console.log(inspectionEvent.event);
-	 * 			console.log(inspectionEvent.snapshot);
-	 * 		}
+	 * 	if (inspectionEvent.type === "@xstate.snapshot") {
+	 * 	console.log(inspectionEvent.actorRef);
+	 * 	console.log(inspectionEvent.event);
+	 * 	console.log(inspectionEvent.snapshot);
+	 * 	}
 	 * 	},
-	 * });
-	 * ```
+	 * 	});
+	 * 	```
 	 *
-	 * Alternately, an observer object (`{ next?, error?, complete? }`) can be
-	 * provided:
+	 * 	Alternately, an observer object (`{ next?, error?, complete? }`) can be
+	 * 	provided:
 	 *
 	 * @example
+	 * 	```ts
+	 * 	const actor = createActor(machine, {
+	 * 		inspect: {
+	 * 			next: (inspectionEvent) => {
+	 * 				if (inspectionEvent.actorRef === actor) {
+	 * 					// This event is for the root actor
+	 * 				}
 	 *
-	 * ```ts
-	 * const actor = createActor(machine, {
-	 * 	inspect: {
-	 * 		next: inspectionEvent => {
-	 * 			if (inspectionEvent.actorRef === actor) {
-	 * 				// This event is for the root actor
-	 * 			}
+	 * 				if (inspectionEvent.type === "@xstate.actor") {
+	 * 					console.log(inspectionEvent.actorRef);
+	 * 				}
 	 *
-	 * 			if (inspectionEvent.type === "@xstate.actor") {
-	 * 				console.log(inspectionEvent.actorRef);
-	 * 			}
+	 * 				if (inspectionEvent.type === "@xstate.event") {
+	 * 					console.log(inspectionEvent.sourceRef);
+	 * 					console.log(inspectionEvent.actorRef);
+	 * 					console.log(inspectionEvent.event);
+	 * 				}
 	 *
-	 * 			if (inspectionEvent.type === "@xstate.event") {
-	 * 				console.log(inspectionEvent.sourceRef);
-	 * 				console.log(inspectionEvent.actorRef);
-	 * 				console.log(inspectionEvent.event);
-	 * 			}
-	 *
-	 * 			if (inspectionEvent.type === "@xstate.snapshot") {
-	 * 				console.log(inspectionEvent.actorRef);
-	 * 				console.log(inspectionEvent.event);
-	 * 				console.log(inspectionEvent.snapshot);
-	 * 			}
+	 * 				if (inspectionEvent.type === "@xstate.snapshot") {
+	 * 					console.log(inspectionEvent.actorRef);
+	 * 					console.log(inspectionEvent.event);
+	 * 					console.log(inspectionEvent.snapshot);
+	 * 				}
+	 * 			},
 	 * 		},
-	 * 	},
-	 * });
-	 * ```
+	 * 	});
+	 * 	```;
 	 */
 	inspect?: Observer<InspectionEvent> | ((inspectionEvent: InspectionEvent) => void);
 }
@@ -1824,8 +1799,8 @@ export interface ActorRef<
 	TSnapshot extends Snapshot<unknown>,
 	TEvent extends EventObject,
 	TEmitted extends EventObject = EventObject,
-> extends Subscribable<TSnapshot>,
-		InteropObservable<TSnapshot> {
+>
+	extends Subscribable<TSnapshot>, InteropObservable<TSnapshot> {
 	/** The unique identifier for this actor relative to its parent. */
 	id: string;
 	sessionId: string;
@@ -1843,8 +1818,10 @@ export interface ActorRef<
 	/** @internal */
 	_processingStatus: ProcessingStatus;
 	src: string | AnyActorLogic;
-	// TODO: remove from ActorRef interface
-	// (should only be available on Actor)
+	/*
+	 * TODO: remove from ActorRef interface
+	 * (should only be available on Actor)
+	 */
 	on<TType extends TEmitted["type"] | "*">(
 		type: TType,
 		handler: (emitted: TEmitted & (TType extends "*" ? unknown : { type: TType })) => void,
@@ -2080,8 +2057,8 @@ export interface ActorLogic<
 	/** The initial setup/configuration used to create the actor logic. */
 	config?: unknown;
 	/**
-	 * Transition function that processes the current state and an incoming
-	 * event to produce a new state.
+	 * Transition function that processes the current state and an incoming event to produce a new
+	 * state.
 	 *
 	 * @param snapshot - The current state.
 	 * @param event - The incoming event.
@@ -2105,9 +2082,8 @@ export interface ActorLogic<
 		input: TInput,
 	): TSnapshot;
 	/**
-	 * Called when Actor is created to restore the internal state of the actor
-	 * given a persisted state. The persisted state can be created by
-	 * `getPersistedSnapshot`.
+	 * Called when Actor is created to restore the internal state of the actor given a persisted
+	 * state. The persisted state can be created by `getPersistedSnapshot`.
 	 *
 	 * @param persistedState - The persisted state to restore from.
 	 * @param actorScope - The actor scope.
@@ -2128,8 +2104,8 @@ export interface ActorLogic<
 		actorScope: ActorScope<TSnapshot, TEvent, AnyActorSystem, TEmitted>,
 	): void;
 	/**
-	 * Obtains the internal state of the actor in a representation which can be
-	 * be persisted. The persisted state can be restored by `restoreSnapshot`.
+	 * Obtains the internal state of the actor in a representation which can be be persisted. The
+	 * persisted state can be restored by `restoreSnapshot`.
 	 *
 	 * @param snapshot - The current state.
 	 * @returns The a representation of the internal state to be persisted.
@@ -2163,15 +2139,15 @@ export type SnapshotFrom<T> =
 							infer _TSnapshot,
 							infer _TEvent,
 							infer _TInput,
-							infer _TEmitted,
-							infer _TSystem
+							infer _TSystem,
+							infer _TEmitted
 					  >
 					? ReturnType<R["transition"]>
 					: R extends ActorScope<
 								infer TSnapshot,
 								infer _TEvent,
-								infer _TEmitted,
-								infer _TSystem
+								infer _TSystem,
+								infer _TEmitted
 						  >
 						? TSnapshot
 						: never
@@ -2182,8 +2158,8 @@ export type EventFromLogic<TLogic extends AnyActorLogic> =
 		infer _TSnapshot,
 		infer TEvent,
 		infer _TInput,
-		infer _TEmitted,
-		infer _TSystem
+		infer _TSystem,
+		infer _TEmitted
 	>
 		? TEvent
 		: never;
@@ -2331,8 +2307,10 @@ export type ToChildren<TActor extends ProvidedActor> =
 	// only proceed further if all configured `src`s are literal strings
 	string extends TActor["src"]
 		? // TODO: replace `AnyActorRef` with `UnknownActorRef`~
-			// or maybe even `TActor["logic"]` since it's possible to configure `{ src: string; logic: SomeConcreteLogic }`
-			// TODO: consider adding `| undefined` here
+			/*
+			 * or maybe even `TActor["logic"]` since it's possible to configure `{ src: string; logic: SomeConcreteLogic }`
+			 * TODO: consider adding `| undefined` here
+			 */
 			Record<string, AnyActorRef>
 		: Compute<
 				ToConcreteChildren<TActor> &
@@ -2354,9 +2332,11 @@ export type StateSchema = {
 	id?: string;
 	states?: Record<string, StateSchema>;
 
-	// Other types
-	// Needed because TS treats objects with all optional properties as a "weak" object
-	// https://github.com/statelyai/xstate/issues/5031
+	/*
+	 * Other types
+	 * Needed because TS treats objects with all optional properties as a "weak" object
+	 * https://github.com/statelyai/xstate/issues/5031
+	 */
 	type?: unknown;
 	invoke?: unknown;
 	on?: unknown;
@@ -2570,9 +2550,11 @@ export interface InspectedActionEvent extends BaseInspectionEventProperties {
 
 export interface InspectedEventEvent extends BaseInspectionEventProperties {
 	type: "@xstate.event";
-	// The source might not exist, e.g. when:
-	// - root init events
-	// - events sent from external (non-actor) sources
+	/*
+	 * The source might not exist, e.g. when:
+	 * - root init events
+	 * - events sent from external (non-actor) sources
+	 */
 	sourceRef: ActorRefLike | undefined;
 	event: AnyEventObject; // { type: string, ... }
 }

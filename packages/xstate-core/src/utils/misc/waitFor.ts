@@ -5,8 +5,7 @@ import type { AbortSignal } from "@rbxts/whatwg-abort-controller";
 
 interface WaitForOptions {
 	/**
-	 * How long to wait before rejecting, if no emitted state satisfies the
-	 * predicate.
+	 * How long to wait before rejecting, if no emitted state satisfies the predicate.
 	 *
 	 * @defaultValue math.huge
 	 */
@@ -21,25 +20,24 @@ const defaultWaitForOptions: WaitForOptions = {
 };
 
 /**
- * Subscribes to an actor ref and waits for its emitted value to satisfy a
- * predicate, and then resolves with that value. Will throw if the desired state
- * is not reached after an optional timeout. (defaults to math.huge).
+ * Subscribes to an actor ref and waits for its emitted value to satisfy a predicate, and then
+ * resolves with that value. Will throw if the desired state is not reached after an optional
+ * timeout. (defaults to math.huge).
  *
  * @example
+ * 	```js
+ * 	const state = await waitFor(someService, (state) => {
+ * 		return state.hasTag("loaded");
+ * 	});
  *
- * ```js
- * const state = await waitFor(someService, state => {
- * 	return state.hasTag("loaded");
- * });
+ * 	state.hasTag("loaded"); // true
+ * 	```;
  *
- * state.hasTag("loaded"); // true
- * ```
- *
- * @param actorRef The actor ref to subscribe to
- * @param predicate Determines if a value matches the condition to wait for
+ * @param actorRef - The actor ref to subscribe to
+ * @param predicate - Determines if a value matches the condition to wait for
  * @param options
  * @returns A promise that eventually resolves to the emitted value that matches
- *   the condition
+ * the condition
  */
 export function waitFor<TActorRef extends AnyActorRef>(
 	actorRef: TActorRef,
@@ -89,10 +87,7 @@ export function waitFor<TActorRef extends AnyActorRef>(
 			}
 		}
 
-		/**
-		 * If the `signal` option is provided, this will be the listener for its
-		 * `abort` event
-		 */
+		/** If the `signal` option is provided, this will be the listener for its `abort` event */
 		let abortListener: () => void | undefined;
 		// eslint-disable-next-line prefer-const
 		let sub: Subscription | undefined; // avoid TDZ when disposing synchronously
@@ -115,7 +110,7 @@ export function waitFor<TActorRef extends AnyActorRef>(
 
 		sub = actorRef.subscribe({
 			next: checkEmitted,
-			error: err => {
+			error: (err) => {
 				dispose();
 				rej(err);
 			},

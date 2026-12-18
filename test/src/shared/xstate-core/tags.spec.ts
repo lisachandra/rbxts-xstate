@@ -34,10 +34,15 @@ describe("tags", () => {
 		});
 
 		const actorRef = createActor(machine).start();
+
 		expect(actorRef.getSnapshot().hasTag("go")).toBeTruthy();
+
 		actorRef.send({ type: "TIMER" });
+
 		expect(actorRef.getSnapshot().hasTag("go")).toBeTruthy();
+
 		actorRef.send({ type: "TIMER" });
+
 		expect(actorRef.getSnapshot().hasTag("go")).toBeFalsy();
 	});
 
@@ -107,7 +112,9 @@ describe("tags", () => {
 		const actorRef = createActor(machine).start();
 
 		expect(actorRef.getSnapshot().tags).toEqual(new Set(["yes"]));
+
 		actorRef.send({ type: "DEACTIVATE" });
+
 		expect(actorRef.getSnapshot().tags).toEqual(new Set(["yes", "no"]));
 	});
 
@@ -125,6 +132,7 @@ describe("tags", () => {
 		actorRef.send({
 			type: "UNMATCHED",
 		});
+
 		expect(actorRef.getSnapshot().hasTag("myTag")).toBeTruthy();
 	});
 

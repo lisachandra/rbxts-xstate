@@ -72,24 +72,13 @@ export class StateMachine<
 	TEmitted extends EventObject,
 	TMeta extends MetaObject,
 	TConfig extends StateSchema,
-> implements
-		ActorLogic<
-			MachineSnapshot<
-				TContext,
-				TEvent,
-				TChildren,
-				TStateValue,
-				TTag,
-				TOutput,
-				TMeta,
-				TConfig
-			>,
-			TEvent,
-			TInput,
-			AnyActorSystem,
-			TEmitted
-		>
-{
+> implements ActorLogic<
+	MachineSnapshot<TContext, TEvent, TChildren, TStateValue, TTag, TOutput, TMeta, TConfig>,
+	TEvent,
+	TInput,
+	AnyActorSystem,
+	TEmitted
+> {
 	/** The machine's own version. */
 	public version?: string;
 
@@ -158,7 +147,7 @@ export class StateMachine<
 		if (
 			isDevelopment &&
 			!("output" in this.root) &&
-			Object.values(this.states).some(state => state.type === "final" && "output" in state)
+			Object.values(this.states).some((state) => state.type === "final" && "output" in state)
 		) {
 			warn(
 				"Missing `machine.output` declaration (top-level final state with output detected)",
@@ -169,8 +158,8 @@ export class StateMachine<
 	/**
 	 * Clones this state machine with the provided implementations.
 	 *
-	 * @param implementations Options (`actions`, `guards`, `actors`, `delays`)
-	 *   to recursively merge with the existing options.
+	 * @param implementations - Options (`actions`, `guards`, `actors`, `delays`) to recursively
+	 *   merge with the existing options.
 	 * @returns A new `StateMachine` instance with the provided implementations.
 	 */
 	public provide(
@@ -249,11 +238,11 @@ export class StateMachine<
 	}
 
 	/**
-	 * Determines the next snapshot given the current `snapshot` and received
-	 * `event`. Calculates a full macrostep from all microsteps.
+	 * Determines the next snapshot given the current `snapshot` and received `event`. Calculates a
+	 * full macrostep from all microsteps.
 	 *
-	 * @param snapshot The current snapshot
-	 * @param event The received event
+	 * @param snapshot - The current snapshot
+	 * @param event - The received event
 	 */
 	public transition(
 		snapshot: MachineSnapshot<
@@ -273,11 +262,10 @@ export class StateMachine<
 	}
 
 	/**
-	 * Determines the next state given the current `state` and `event`.
-	 * Calculates a microstep.
+	 * Determines the next state given the current `state` and `event`. Calculates a microstep.
 	 *
-	 * @param state The current state
-	 * @param event The received event
+	 * @param state - The current state
+	 * @param event - The received event
 	 */
 	public microstep(
 		snapshot: MachineSnapshot<
@@ -315,8 +303,8 @@ export class StateMachine<
 	}
 
 	/**
-	 * The initial state _before_ evaluating any microsteps. This "pre-initial"
-	 * state is provided to initial actions executed in the initial state.
+	 * The initial state _before_ evaluating any microsteps. This "pre-initial" state is provided to
+	 * initial actions executed in the initial state.
 	 */
 	private getPreInitialState(
 		actorScope: AnyActorScope,
@@ -356,10 +344,7 @@ export class StateMachine<
 		return preInitial as SnapshotFrom<this>;
 	}
 
-	/**
-	 * Returns the initial `State` instance, with reference to `self` as an
-	 * `ActorRef`.
-	 */
+	/** Returns the initial `State` instance, with reference to `self` as an `ActorRef`. */
 	public getInitialSnapshot(
 		actorScope: ActorScope<
 			MachineSnapshot<
@@ -421,7 +406,7 @@ export class StateMachine<
 			TConfig
 		>,
 	): void {
-		Object.values(snapshot.children as Record<string, AnyActorRef>).forEach(child => {
+		Object.values(snapshot.children as Record<string, AnyActorRef>).forEach((child) => {
 			if ((child.getSnapshot() as AnyObject).status === "active") {
 				child.start();
 			}
@@ -497,7 +482,7 @@ export class StateMachine<
 			}
 		> = snapshot["children" as never];
 
-		Object.keys(snapshotChildren).forEach(actorId => {
+		Object.keys(snapshotChildren).forEach((actorId) => {
 			const actorData = snapshotChildren[actorId];
 			const childState = actorData.snapshot;
 			const src = actorData.src;
@@ -523,7 +508,7 @@ export class StateMachine<
 		function resolveHistoryReferencedState(
 			root: StateNode<TContext, TEvent>,
 			referenced: { id: string } | StateNode<TContext, TEvent>,
-		) {
+		): StateNode<TContext, TEvent> | undefined {
 			if (referenced instanceof StateNode) {
 				return referenced;
 			}
@@ -533,6 +518,7 @@ export class StateMachine<
 				if (isDevelopment) {
 					warn(`Could not resolve StateNode for id: ${referenced.id}`);
 				}
+				return undefined;
 			}
 		}
 

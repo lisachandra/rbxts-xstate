@@ -132,7 +132,7 @@ export function createSystem<T extends ActorSystemInfo>(
 				clock.clearTimeout(timeout);
 			}
 		},
-		cancelAll: actorRef => {
+		cancelAll: (actorRef) => {
 			// eslint-disable-next-line roblox-ts/no-array-pairs
 			for (const [_, scheduledEvent] of pairs(system._snapshot._scheduledEvents)) {
 				if (scheduledEvent.source === actorRef) {
@@ -149,7 +149,7 @@ export function createSystem<T extends ActorSystemInfo>(
 			...event,
 			rootId: rootActor.sessionId,
 		};
-		inspectionObservers.forEach(observer => observer.next?.(resolvedInspectionEvent));
+		inspectionObservers.forEach((observer) => observer.next?.(resolvedInspectionEvent));
 	};
 
 	const system: ActorSystem<T> = {
@@ -162,7 +162,7 @@ export function createSystem<T extends ActorSystemInfo>(
 			children.set(sessionId, actorRef);
 			return sessionId;
 		},
-		_unregister: actorRef => {
+		_unregister: (actorRef) => {
 			children.delete(actorRef.sessionId);
 			const systemId = reverseKeyedActors.get(actorRef);
 
@@ -171,7 +171,7 @@ export function createSystem<T extends ActorSystemInfo>(
 				reverseKeyedActors.delete(actorRef);
 			}
 		},
-		get: systemId => {
+		get: (systemId) => {
 			return keyedActors.get(systemId) as T["actors"][any];
 		},
 		_set: (systemId, actorRef) => {
@@ -183,7 +183,7 @@ export function createSystem<T extends ActorSystemInfo>(
 			keyedActors.set(systemId, actorRef);
 			reverseKeyedActors.set(actorRef, systemId);
 		},
-		inspect: observerOrFn => {
+		inspect: (observerOrFn) => {
 			const observer = toObserver(observerOrFn);
 			inspectionObservers.add(observer);
 

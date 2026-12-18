@@ -8,8 +8,10 @@ import {
 	jest,
 	test,
 } from "@rbxts/jest-globals";
-// import { EMPTY, interval, of, throwError } from "rxjs";
-// import { take } from "rxjs/operators";
+/*
+ * import { EMPTY, interval, of, throwError } from "rxjs";
+ * import { take } from "rxjs/operators";
+ */
 import {
 	AnyActorRef,
 	createMachine,
@@ -32,25 +34,32 @@ import { Object, setTimeout } from "@rbxts/luau-polyfill";
 import RegExp from "@rbxts/regexp";
 import { EMPTY, interval, of, take, throwError } from "@rbxts/rx";
 
+interface PromiseWithResolvers<T> {
+	promise: Promise<T>;
+	reject: (reason?: any) => void;
+	resolve: (value: any) => void;
+}
+
 describe("promise logic (fromPromise)", () => {
 	it("should interpret a promise", async () => {
 		const promiseLogic = fromPromise(
 			() =>
-				new Promise<string>(res => {
+				new Promise<string>((res) => {
 					setTimeout(() => res("hello"), 10);
 				}),
 		);
 
 		const actor = createActor(promiseLogic).start();
 
-		const snapshot = await waitFor(actor, s => s.output === "hello");
+		const snapshot = await waitFor(actor, (s) => s.output === "hello");
 
 		expect(snapshot.output).toBe("hello");
 	});
+
 	it("should resolve", (_, done) => {
 		const actor = createActor(fromPromise(() => Promise.resolve(42)));
 
-		actor.subscribe(state => {
+		actor.subscribe((state) => {
 			if (state.output === 42) {
 				done();
 			}
@@ -63,7 +72,7 @@ describe("promise logic (fromPromise)", () => {
 		const actor = createActor(fromPromise(() => Promise.resolve(42)));
 
 		actor.subscribe({
-			next: state => {
+			next: (state) => {
 				if (state.output === 42) {
 					done();
 				}
@@ -77,8 +86,9 @@ describe("promise logic (fromPromise)", () => {
 		const actor = createActor(fromPromise(() => Promise.reject("Error")));
 
 		actor.subscribe({
-			error: data => {
+			error: (data) => {
 				expect(data).toBe("Error");
+
 				done();
 			},
 		});
@@ -90,7 +100,7 @@ describe("promise logic (fromPromise)", () => {
 		const actor = createActor(fromPromise(() => Promise.resolve(42)));
 		actor.start();
 
-		const snapshot = await waitFor(actor, s => s.output === 42);
+		const snapshot = await waitFor(actor, (s) => s.output === 42);
 
 		expect(snapshot.output).toBe(42);
 	});
@@ -112,7 +122,7 @@ describe("promise logic (fromPromise)", () => {
 	it("should persist an unresolved promise", (_, done) => {
 		const promiseLogic = fromPromise(
 			() =>
-				new Promise<number>(res => {
+				new Promise<number>((res) => {
 					setTimeout(() => res(42), 10);
 				}),
 		);
@@ -129,6 +139,7 @@ describe("promise logic (fromPromise)", () => {
 
 		setTimeout(() => {
 			expect(restoredActor.getSnapshot().output).toBe(42);
+
 			done();
 		}, 20);
 	});
@@ -136,7 +147,7 @@ describe("promise logic (fromPromise)", () => {
 	it("should persist a resolved promise", (_, done) => {
 		const promiseLogic = fromPromise(
 			() =>
-				new Promise<number>(res => {
+				new Promise<number>((res) => {
 					res(42);
 				}),
 		);
@@ -157,7 +168,9 @@ describe("promise logic (fromPromise)", () => {
 			const restoredActor = createActor(promiseLogic, {
 				snapshot: resolvedPersistedState,
 			}).start();
+
 			expect(restoredActor.getSnapshot().output).toBe(42);
+
 			done();
 		}, 5);
 	});
@@ -171,9 +184,10 @@ describe("promise logic (fromPromise)", () => {
 		const actor = createActor(promiseLogic);
 		actor.start();
 
-		await new Promise(res => setTimeout(res, 5, undefined as never));
+		await new Promise((res) => setTimeout(res, 5, undefined as never));
 
 		const resolvedPersistedState = actor.getPersistedSnapshot();
+
 		expect(resolvedPersistedState).toEqual({
 			error: undefined,
 			input: undefined,
@@ -200,9 +214,10 @@ describe("promise logic (fromPromise)", () => {
 		actorRef.subscribe({ error: () => {} });
 		actorRef.start();
 
-		await new Promise(res => setTimeout(res, 5, undefined as never));
+		await new Promise((res) => setTimeout(res, 5, undefined as never));
 
 		const rejectedPersistedState = actorRef.getPersistedSnapshot();
+
 		expect(Object.assign(rejectedPersistedState, { trace: Object.None })).toEqual({
 			error: 1,
 			input: undefined,
@@ -222,8 +237,10 @@ describe("promise logic (fromPromise)", () => {
 
 	it("should have access to the system", () => {
 		expect.assertions(1);
+
 		const promiseLogic = fromPromise(({ system }) => {
 			expect(system).toBeDefined();
+
 			return Promise.resolve(42);
 		});
 
@@ -235,6 +252,7 @@ describe("promise logic (fromPromise)", () => {
 
 		const promiseLogic = fromPromise(({ self: itself }) => {
 			expect(itself["send" as never]).toBeDefined();
+
 			return Promise.resolve(42);
 		});
 
@@ -243,9 +261,9 @@ describe("promise logic (fromPromise)", () => {
 
 	it("should abort when stopping", async () => {
 		const deferred = withResolvers<number>();
-		const fn = jest.fn();
-		const promiseLogic = fromPromise(ctx => {
-			return new Promise(res => {
+		const [fn] = jest.fn();
+		const promiseLogic = fromPromise((ctx) => {
+			return new Promise((res) => {
 				ctx.signal.addEventListener("abort", fn);
 			});
 		});
@@ -256,36 +274,39 @@ describe("promise logic (fromPromise)", () => {
 
 		deferred.resolve(42);
 		await deferred.promise;
+
 		expect(fn).toHaveBeenCalled();
 	});
 
 	it("should not abort when stopped if promise is resolved/rejected", async () => {
 		const resolvedDeferred = withResolvers<number>();
-		const resolvedSignalListener = jest.fn();
-		const resolvedPromiseLogic = fromPromise(ctx => {
+		const [resolvedSignalListener] = jest.fn();
+		const resolvedPromiseLogic = fromPromise((ctx) => {
 			ctx.signal.addEventListener("abort", resolvedSignalListener);
 			return resolvedDeferred.promise;
 		});
 
 		const rejectedDeferred = withResolvers<number>();
-		const rejectedSignalListener = jest.fn();
-		const rejectedPromiseLogic = fromPromise(ctx => {
+		const [rejectedSignalListener] = jest.fn();
+		const rejectedPromiseLogic = fromPromise((ctx) => {
 			ctx.signal.addEventListener("abort", rejectedSignalListener);
 			return rejectedDeferred.promise.catch(() => {});
 		});
 
 		const actor = createActor(resolvedPromiseLogic).start();
 		resolvedDeferred.resolve(42);
-		await waitFor(actor, s => s.status === "done");
+		await waitFor(actor, (s) => s.status === "done");
 		actor.stop();
+
 		expect(resolvedSignalListener).never.toHaveBeenCalled();
 
 		const actor2 = createActor(rejectedPromiseLogic).start();
 
 		rejectedDeferred.reject(50);
 		await rejectedDeferred.promise.catch(() => {});
-		await waitFor(actor2, s => s.status === "done");
+		await waitFor(actor2, (s) => s.status === "done");
 		actor2.stop();
+
 		expect(rejectedSignalListener).never.toHaveBeenCalled();
 	});
 
@@ -294,7 +315,7 @@ describe("promise logic (fromPromise)", () => {
 		const signalListenerMap: Map<string, jest.Mock> = new Map();
 		const p = fromPromise(({ self: itself, signal }) => {
 			const deferred = withResolvers<number>();
-			const signalListener = jest.fn();
+			const [signalListener] = jest.fn();
 			deferredMap.set(itself.id, deferred);
 			signalListenerMap.set(itself.id, signalListener);
 			signal.addEventListener("abort", signalListener);
@@ -342,9 +363,10 @@ describe("promise logic (fromPromise)", () => {
 		p1Deferred.resolve(42);
 		p2Deferred.resolve(42);
 		await Promise.all([
-			waitFor(actor, s => s.matches("p1.canceled")),
-			waitFor(actor, s => s.matches("p2.done")),
+			waitFor(actor, (s) => s.matches("p1.canceled")),
+			waitFor(actor, (s) => s.matches("p2.done")),
 		]);
+
 		expect(signalListenerMap.get("p1")).toHaveBeenCalled();
 		expect(signalListenerMap.get("p2")).never.toHaveBeenCalled();
 	});
@@ -354,7 +376,7 @@ describe("promise logic (fromPromise)", () => {
 		const signalListenerList: jest.Mock[] = [];
 		const p = fromPromise(({ signal }) => {
 			const deferred = withResolvers<number>();
-			const fn = jest.fn();
+			const [fn] = jest.fn();
 			deferredList.push(deferred);
 			signalListenerList.push(fn);
 			signal.addEventListener("abort", fn);
@@ -405,8 +427,8 @@ describe("promise logic (fromPromise)", () => {
 		p2Deferred.resolve(42);
 
 		await Promise.all([
-			waitFor(actor, s => s.matches("p1.canceled")),
-			waitFor(actor, s => s.matches("p2.done")),
+			waitFor(actor, (s) => s.matches("p1.canceled")),
+			waitFor(actor, (s) => s.matches("p2.done")),
 		]);
 
 		expect(p1Fn).toHaveBeenCalled();
@@ -418,7 +440,7 @@ describe("promise logic (fromPromise)", () => {
 		const signalListenerList: jest.Mock[] = [];
 		const p = fromPromise(({ signal }) => {
 			const deferred = withResolvers<number>();
-			const fn = jest.fn();
+			const [fn] = jest.fn();
 			deferredList.push(deferred);
 			signalListenerList.push(fn);
 			signal.addEventListener("abort", fn);
@@ -452,24 +474,26 @@ describe("promise logic (fromPromise)", () => {
 		const actor = createActor(machine).start();
 
 		// resolve the first promise and no canceling
-		await waitFor(actor, s => s.matches("running"));
+		await waitFor(actor, (s) => s.matches("running"));
 		const deferred1 = deferredList[0];
 		const fn1 = signalListenerList[0];
 		deferred1.resolve(42);
-		await waitFor(actor, s => s.matches("done"));
+		await waitFor(actor, (s) => s.matches("done"));
+
 		expect(fn1).never.toHaveBeenCalled();
 
 		actor.send({ type: "restart" });
 
 		// cancel while running
-		await waitFor(actor, s => s.matches("running"));
+		await waitFor(actor, (s) => s.matches("running"));
 		actor.send({ type: "cancel" });
-		await waitFor(actor, s => s.matches("canceled"));
+		await waitFor(actor, (s) => s.matches("canceled"));
 
 		const deferred2 = deferredList[1];
 		deferred2.resolve(42);
 		await deferred2.promise;
 		const fn2 = signalListenerList[1];
+
 		expect(fn2).toHaveBeenCalled();
 	});
 });
@@ -533,8 +557,10 @@ describe("transition function logic (fromTransition)", () => {
 
 	it("should have access to the system", () => {
 		expect.assertions(1);
+
 		const transitionLogic = fromTransition((_state, _event, { system }) => {
 			expect(system).toBeDefined();
+
 			return 42;
 		}, 0);
 
@@ -545,8 +571,10 @@ describe("transition function logic (fromTransition)", () => {
 
 	it("should have reference to self", () => {
 		expect.assertions(1);
+
 		const transitionLogic = fromTransition((_state, _event, { self: itself }) => {
 			expect(itself["send" as never]).toBeDefined();
+
 			return 42;
 		}, 0);
 
@@ -563,16 +591,16 @@ describe.skip("observable logic (fromObservable)", () => {
 
 		const actor = createActor(observableLogic).start();
 
-		const snapshot = await waitFor(actor, s => s.status === "done");
+		const snapshot = await waitFor(actor, (s) => s.status === "done");
 
 		expect(snapshot.context).toEqual(3);
 	});
 
 	it("should resolve", () => {
 		const actor = createActor(fromObservable(() => of(42)));
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
-		actor.subscribe(snapshot => spy(snapshot.context));
+		actor.subscribe((snapshot) => spy(snapshot.context));
 
 		actor.start();
 
@@ -581,31 +609,33 @@ describe.skip("observable logic (fromObservable)", () => {
 
 	it("should resolve (observer .next)", () => {
 		const actor = createActor(fromObservable(() => of(42)));
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		actor.subscribe({
-			next: snapshot => spy(snapshot.context),
+			next: (snapshot) => spy(snapshot.context),
 		});
 
 		actor.start();
+
 		expect(spy).toHaveBeenCalledWith(42);
 	});
 
 	it("should reject (observer .error)", () => {
 		const actor = createActor(fromObservable(() => throwError(() => "Observable error.")));
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		actor.subscribe({
 			error: spy,
 		});
 
 		actor.start();
+
 		expect((spy as jest.Mock).mock.calls).toEqual([["Observable error."]]);
 	});
 
 	it("should complete (observer .complete)", () => {
 		const actor = createActor(fromObservable(() => EMPTY));
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		actor.subscribe({
 			complete: spy,
@@ -632,8 +662,10 @@ describe.skip("observable logic (fromObservable)", () => {
 
 	it("should have access to the system", () => {
 		expect.assertions(1);
+
 		const observableLogic = fromObservable(({ system }) => {
 			expect(system).toBeDefined();
+
 			return of(42);
 		});
 
@@ -642,8 +674,10 @@ describe.skip("observable logic (fromObservable)", () => {
 
 	it("should have reference to self", () => {
 		expect.assertions(1);
+
 		const observableLogic = fromObservable(({ self: myself }) => {
 			expect(myself).toHaveProperty("send");
+
 			return of(42);
 		});
 
@@ -654,8 +688,10 @@ describe.skip("observable logic (fromObservable)", () => {
 describe("eventObservable logic (fromEventObservable)", () => {
 	it("should have access to the system", () => {
 		expect.assertions(1);
+
 		const observableLogic = fromEventObservable(({ system }) => {
 			expect(system).toBeDefined();
+
 			return of({ type: "a" });
 		});
 
@@ -664,8 +700,10 @@ describe("eventObservable logic (fromEventObservable)", () => {
 
 	it("should have reference to self", () => {
 		expect.assertions(1);
+
 		const observableLogic = fromEventObservable(({ self: myself }) => {
 			expect(myself).toHaveProperty("send");
+
 			return of({ type: "a" });
 		});
 
@@ -678,7 +716,7 @@ describe("callback logic (fromCallback)", () => {
 		expect.assertions(1);
 
 		const callbackLogic = fromCallback(({ receive }) => {
-			receive(event => {
+			receive((event) => {
 				expect(event).toEqual({ type: "a" });
 			});
 		});
@@ -690,6 +728,7 @@ describe("callback logic (fromCallback)", () => {
 
 	it("should have access to the system", () => {
 		expect.assertions(1);
+
 		const callbackLogic = fromCallback(({ system }) => {
 			expect(system).toBeDefined();
 		});
@@ -699,6 +738,7 @@ describe("callback logic (fromCallback)", () => {
 
 	it("should have reference to self", () => {
 		expect.assertions(1);
+
 		const callbackLogic = fromCallback(({ self: itself }) => {
 			expect(itself["send" as never]).toBeDefined();
 		});
@@ -741,7 +781,7 @@ describe("callback logic (fromCallback)", () => {
 	});
 
 	it("should persist the input of a callback", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine(
 			{
 				types: {} as { events: { type: "EV"; data: number } },
@@ -802,7 +842,7 @@ describe("machine logic", () => {
 				start: {
 					invoke: {
 						id: "reducer",
-						src: fromTransition(s => s, undefined),
+						src: fromTransition((s) => s, undefined),
 					},
 				},
 			},
@@ -835,7 +875,7 @@ describe("machine logic", () => {
 
 		const actor = createActor(machine).start();
 
-		await waitFor(actor, s => s.matches("success"));
+		await waitFor(actor, (s) => s.matches("success"));
 
 		const persistedState = actor.getPersistedSnapshot();
 
@@ -908,12 +948,16 @@ describe("machine logic", () => {
 
 		const actor = createActor(parentMachine).start();
 
-		// parent is at 'idle'
-		// ...
+		/*
+		 * parent is at 'idle'
+		 * ...
+		 */
 		actor.send({ type: "START" });
-		// parent is at 'invoked'
-		// child is at 'a'
-		// ...
+		/*
+		 * parent is at 'invoked'
+		 * child is at 'a'
+		 * ...
+		 */
 		actor.send({ type: "NEXT" });
 		// child is at 'b'
 
@@ -925,8 +969,10 @@ describe("machine logic", () => {
 
 		expect((newSnapshot.children.child.getSnapshot() as AnyObject).value).toBe("b");
 
-		// Ensure that the child actor is started
-		// LAST is sent to parent which sends LAST to child
+		/*
+		 * Ensure that the child actor is started
+		 * LAST is sent to parent which sends LAST to child
+		 */
 		newActor.send({ type: "LAST" });
 		// child is at 'c'
 
@@ -987,8 +1033,10 @@ describe("machine logic", () => {
 						id: "child",
 						src: createMachine({
 							context: ({ input }) => ({
-								// this is only meant to showcase why we can't invoke this actor when it's missing in the persisted state
-								// because we don't have access to the right input as it depends on the event that was used to enter state `b`
+								/*
+								 * this is only meant to showcase why we can't invoke this actor when it's missing in the persisted state
+								 * because we don't have access to the right input as it depends on the event that was used to enter state `b`
+								 */
 								value: (input as { deep: { prop: unknown } }).deep.prop,
 							}),
 						}),
@@ -1026,7 +1074,7 @@ describe("machine logic", () => {
 	});
 
 	it("should persist a spawned actor with referenced src", () => {
-		const reducer = fromTransition(s => s, { count: 42 });
+		const reducer = fromTransition((s) => s, { count: 42 });
 		const machine = createMachine({
 			types: {
 				context: {} as {
@@ -1089,6 +1137,7 @@ describe("machine logic", () => {
 
 	it("should have access to the system", () => {
 		expect.assertions(1);
+
 		const machine = createMachine({
 			entry: ({ system }) => {
 				expect(system).toBeDefined();
@@ -1157,7 +1206,7 @@ describe("composable actor logic", () => {
 
 		const actor = createActor(withLogs(promiseLogic)).start();
 
-		await waitFor(actor, s => s.status === "done");
+		await waitFor(actor, (s) => s.status === "done");
 
 		expect(logs).toEqual([42]);
 	});
@@ -1214,6 +1263,7 @@ describe("composable actor logic", () => {
 		actor.subscribe({
 			complete: () => {
 				expect(logs).toEqual([0, 1, 2, 3]);
+
 				done();
 			},
 		});

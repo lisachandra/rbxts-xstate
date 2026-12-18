@@ -102,8 +102,8 @@ describe("machine", () => {
 
 	describe("machine.provide", () => {
 		it("should override an action", () => {
-			const originalEntry = jest.fn();
-			const overridenEntry = jest.fn();
+			const [originalEntry] = jest.fn();
+			const [overridenEntry] = jest.fn();
 
 			const machine = createMachine(
 				{
@@ -128,8 +128,8 @@ describe("machine", () => {
 		});
 
 		it("should override a guard", () => {
-			const originalGuard = jest.fn().mockImplementation(() => true);
-			const overridenGuard = jest.fn().mockImplementation(() => true);
+			const [originalGuard] = jest.fn(() => true);
+			const [overridenGuard] = jest.fn(() => true);
 
 			const machine = createMachine(
 				{
@@ -166,18 +166,11 @@ describe("machine", () => {
 			});
 			const differentMachine = machine.provide({});
 			const actorRef = createActor(differentMachine).start();
+
 			expect(actorRef.getSnapshot().context).toEqual({ foo: "bar" });
 		});
 
-		it.skip("should override context (second argument)", () => {
-			// const differentMachine = configMachine.withConfig(
-			//   {},
-			//   { foo: 'different' }
-			// );
-			// expect(differentMachine.initialState.context).toEqual({
-			//   foo: 'different'
-			// });
-		});
+		it.todo("should override context (second argument)");
 
 		// https://github.com/davidkpiano/xstate/issues/674
 		it("should throw if initial state is missing in a compound state", () => {
@@ -390,6 +383,7 @@ describe("machine", () => {
 			});
 
 			const actorRef = createActor(testMachine);
+
 			expect(actorRef.getSnapshot().value).toEqual({});
 
 			actorRef.start();
@@ -412,7 +406,7 @@ describe("machine", () => {
 	});
 });
 
-describe("StateNode", () => {
+describe("stateNode", () => {
 	it("should list transitions", () => {
 		const greenNode = lightMachine.states.green;
 

@@ -2,7 +2,7 @@ import { describe, beforeEach, it, expect, afterAll, beforeAll } from "@rbxts/je
 import { createMachine } from "@rbxts/xstate";
 import { testAll } from "../utils";
 
-describe("Example 6.9", () => {
+describe("example 6.9", () => {
 	const machine = createMachine({
 		initial: "A",
 		states: {

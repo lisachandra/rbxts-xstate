@@ -1,0 +1,54 @@
+{
+	"name": "test",
+	"globIgnorePaths": ["**/package.json", "**/tsconfig.json"],
+	"emitLegacyScripts": false,
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"$className": "ReplicatedStorage",
+			"TS": {
+				"$className": "Folder",
+				"tests": {
+					"$path": "out"
+				},
+				"rbxts_include": {
+					"$className": "Folder",
+					"node_modules": {
+						"$className": "Folder",
+						"@lisachandra": {
+							"$path": "node_modules/@lisachandra"
+						},
+						"@rbxts-js": {
+							"$path": "node_modules/@rbxts-js"
+						},
+						"@rbxts": {
+							"$path": "node_modules/@rbxts",
+							"xstate-react": {
+								"$path": "../packages/xstate-react/out"
+							},
+							"xstate-core": {
+								"$path": "../packages/xstate-core/out"
+							}
+						}
+					}
+				}
+			}
+		},
+		"ServerScriptService": {
+			"$className": "ServerScriptService",
+			"$properties": {
+				"LoadStringEnabled": true
+			}
+		},
+		"TestService": {
+			"$className": "TestService",
+			"$properties": {
+				"AutoRuns": false,
+				"ExecuteWithStudioRun": false
+			},
+			"mock-snapshot-services": {
+				"$path": "out/test/mock-snapshot-services"
+			}
+		}
+	}
+}

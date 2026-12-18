@@ -170,9 +170,11 @@ describe("setup()", () => {
 	it("should not be able to define a `not` guard that embeds an inline function guard with params", () => {
 		setup({
 			types: {} as {
-				// TODO: without TContext candidate here the `not` infers the outer `TContext` type variable
-				// that looks like a bug in TypeScript, it should infer its constraint.
-				// It would be great to create a repro case for this problem
+				/*
+				 * TODO: without TContext candidate here the `not` infers the outer `TContext` type variable
+				 * that looks like a bug in TypeScript, it should infer its constraint.
+				 * It would be great to create a repro case for this problem
+				 */
 				context: { counter: number };
 			},
 			guards: {
@@ -227,7 +229,7 @@ describe("setup()", () => {
 	it("should be able to define an `and` guard that references multiple different guards using both strings and objects", () => {
 		setup({
 			guards: {
-				check1: _ => true,
+				check1: (_) => true,
 				check2: (_, params: number) => true,
 				combinedCheck: andG([
 					"check1",
@@ -243,7 +245,7 @@ describe("setup()", () => {
 	it("should not accept an `and` guard referencing another guard using a string without its required params", () => {
 		setup({
 			guards: {
-				check1: _ => true,
+				check1: (_) => true,
 				check2: (_, params: number) => true,
 				// @ts-expect-error
 				combinedCheck: andG(["check1", "check2"]),
@@ -254,7 +256,7 @@ describe("setup()", () => {
 	it("should not accept an `and` guard referencing another guard using an object without its required params", () => {
 		setup({
 			guards: {
-				check1: _ => true,
+				check1: (_) => true,
 				check2: (_, params: number) => true,
 				// @ts-expect-error
 				combinedCheck: andG([
@@ -270,8 +272,8 @@ describe("setup()", () => {
 	it("should be able to define an `and` guard that embeds an inline `not` guard referencing another guard using a string", () => {
 		setup({
 			guards: {
-				check1: _ => true,
-				check2: _ => true,
+				check1: (_) => true,
+				check2: (_) => true,
 				combinedCheck: andG(["check1", notG("check2")]),
 			},
 		});
@@ -280,8 +282,8 @@ describe("setup()", () => {
 	it("should not accept an `and` guard that embeds an inline `not` guard referencing an unknown guard using a string", () => {
 		setup({
 			guards: {
-				check1: _ => true,
-				check2: _ => true,
+				check1: (_) => true,
+				check2: (_) => true,
 				// @ts-expect-error
 				combinedCheck: andG(["check1", notG("unknown")]),
 			},
@@ -291,8 +293,8 @@ describe("setup()", () => {
 	it("should be able to define an `and` guard that embeds an inline `not` guard referencing another guard using an object", () => {
 		setup({
 			guards: {
-				check1: _ => true,
-				check2: _ => true,
+				check1: (_) => true,
+				check2: (_) => true,
 				combinedCheck: andG([
 					"check1",
 					notG({
@@ -306,8 +308,8 @@ describe("setup()", () => {
 	it("should not accept an `and` guard that embeds an inline `not` guard referencing an unknown guard using an object", () => {
 		setup({
 			guards: {
-				check1: _ => true,
-				check2: _ => true,
+				check1: (_) => true,
+				check2: (_) => true,
 				// @ts-expect-error
 				combinedCheck: andG([
 					"check1",
@@ -322,8 +324,8 @@ describe("setup()", () => {
 	it("should be able to define an `and` guard that embeds an inline `not` guard embedding an inline function guard", () => {
 		setup({
 			guards: {
-				check1: _ => true,
-				check2: _ => true,
+				check1: (_) => true,
+				check2: (_) => true,
 				combinedCheck: andG(["check1", notG(() => true)]),
 			},
 		});
@@ -570,6 +572,7 @@ describe("setup()", () => {
 			},
 		});
 	});
+
 	it("should accept a `raise` action that raises a known event", () => {
 		setup({
 			types: {} as {
@@ -897,13 +900,13 @@ describe("setup()", () => {
 	it("should accept a compatible provided logic", () => {
 		setup({
 			actors: {
-				reducer: fromTransition(s => s, { count: 42 }),
+				reducer: fromTransition((s) => s, { count: 42 }),
 			},
 		})
 			.createMachine({})
 			.provide({
 				actors: {
-					reducer: fromTransition(s => s, { count: 100 }),
+					reducer: fromTransition((s) => s, { count: 100 }),
 				},
 			});
 	});
@@ -926,9 +929,9 @@ describe("setup()", () => {
 				known: fromPromise(async () => "known"),
 			},
 		}).createMachine({
+			// @ts-expect-error
 			invoke: {
 				src: fromPromise(async () => "inline"),
-				// @ts-expect-error
 				id: "myChild",
 			},
 		});
@@ -937,14 +940,14 @@ describe("setup()", () => {
 	it("should not accept an incompatible provided logic", () => {
 		setup({
 			actors: {
-				reducer: fromTransition(s => s, { count: 42 }),
+				reducer: fromTransition((s) => s, { count: 42 }),
 			},
 		})
 			.createMachine({})
 			.provide({
 				actors: {
 					// @ts-expect-error
-					reducer: fromTransition(s => s, ""),
+					reducer: fromTransition((s) => s, ""),
 				},
 			});
 	});
@@ -1037,9 +1040,9 @@ describe("setup()", () => {
 				})),
 			},
 		}).createMachine({
+			// @ts-expect-error
 			invoke: {
 				src: "fetchUser",
-				// @ts-expect-error
 				input: 4157,
 			},
 		});
@@ -1085,9 +1088,9 @@ describe("setup()", () => {
 				})),
 			},
 		}).createMachine({
+			// @ts-expect-error
 			invoke: {
 				src: "fetchUser",
-				// @ts-expect-error
 				input:
 					math.random() > 0.5
 						? {
@@ -1107,9 +1110,9 @@ describe("setup()", () => {
 				})),
 			},
 		}).createMachine({
+			// @ts-expect-error
 			invoke: {
 				src: "fetchUser",
-				// @ts-expect-error
 				input: () => 42,
 			},
 		});
@@ -1142,9 +1145,9 @@ describe("setup()", () => {
 				})),
 			},
 		}).createMachine({
+			// @ts-expect-error
 			invoke: {
 				src: "fetchUser",
-				// @ts-expect-error
 				input: () =>
 					math.random() > 0.5
 						? {
@@ -1180,9 +1183,9 @@ describe("setup()", () => {
 				),
 			},
 		}).createMachine({
+			// @ts-expect-error
 			invoke: {
 				src: "fetchUser",
-				// @ts-expect-error
 				input: 0.31,
 			},
 		});
@@ -2323,7 +2326,7 @@ describe("setup()", () => {
 		});
 	});
 
-	it("EventFrom should work with a machine that has transitions defined on a state", () => {
+	it("eventFrom should work with a machine that has transitions defined on a state", () => {
 		// https://github.com/statelyai/xstate/issues/5031
 
 		const machine = setup({
@@ -2353,7 +2356,7 @@ describe("setup()", () => {
 		((_accept: EventFrom<typeof machine>) => {})({ type: "SOME_EVENT" });
 	});
 
-	it("ContextFrom should work with a machine that has transitions defined on a state", () => {
+	it("contextFrom should work with a machine that has transitions defined on a state", () => {
 		// https://github.com/statelyai/xstate/issues/5031
 
 		const machine = setup({

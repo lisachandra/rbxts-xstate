@@ -146,11 +146,13 @@ describe("deterministic machine", () => {
 
 		it("should use the machine.initialState when an undefined state is given", () => {
 			const init = getInitialSnapshot(lightMachine, undefined);
+
 			expect(transition(lightMachine, init, { type: "TIMER" })[0].value).toEqual("yellow");
 		});
 
 		it("should use the machine.initialState when an undefined state is given (unhandled event)", () => {
 			const init = getInitialSnapshot(lightMachine, undefined);
+
 			expect(transition(lightMachine, init, { type: "TIMER" })[0].value).toEqual("yellow");
 		});
 	});
@@ -268,6 +270,7 @@ describe("deterministic machine", () => {
 
 		it("should work with substate nodes that have the same key", () => {
 			const init = getInitialSnapshot(machine, undefined);
+
 			expect(transition(machine, init, { type: "NEXT" })[0].value).toEqual("test");
 		});
 	});

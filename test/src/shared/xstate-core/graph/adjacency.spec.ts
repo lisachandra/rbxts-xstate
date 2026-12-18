@@ -101,7 +101,7 @@ describe("adjacency maps", () => {
 		const arr = adjacencyMapToArray(createTestModel(machine).getAdjacencyMap());
 
 		expect(
-			arr.map(x => ({
+			arr.map((x) => ({
 				state: x.state.value,
 				event: x.event.type,
 				nextState: x.nextState.value,

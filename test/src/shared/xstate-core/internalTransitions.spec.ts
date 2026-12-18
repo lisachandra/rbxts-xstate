@@ -169,7 +169,7 @@ describe("internal transitions", () => {
 	});
 
 	it("should work with targetless transitions (in conditional array)", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			initial: "foo",
 			states: {
@@ -184,11 +184,12 @@ describe("internal transitions", () => {
 		actor.send({
 			type: "TARGETLESS_ARRAY",
 		});
+
 		expect(spy).toHaveBeenCalled();
 	});
 
 	it("should work with targetless transitions (in object)", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			initial: "foo",
 			states: {
@@ -203,11 +204,12 @@ describe("internal transitions", () => {
 		actor.send({
 			type: "TARGETLESS_OBJECT",
 		});
+
 		expect(spy).toHaveBeenCalled();
 	});
 
 	it("should work on parent with targetless transitions (in conditional array)", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			on: {
 				TARGETLESS_ARRAY: [{ actions: [spy] }],
@@ -219,11 +221,12 @@ describe("internal transitions", () => {
 		actor.send({
 			type: "TARGETLESS_ARRAY",
 		});
+
 		expect(spy).toHaveBeenCalled();
 	});
 
 	it("should work on parent with targetless transitions (in object)", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			on: {
 				TARGETLESS_OBJECT: { actions: [spy] },
@@ -235,6 +238,7 @@ describe("internal transitions", () => {
 		actor.send({
 			type: "TARGETLESS_OBJECT",
 		});
+
 		expect(spy).toHaveBeenCalled();
 	});
 

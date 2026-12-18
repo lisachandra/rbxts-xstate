@@ -3,9 +3,11 @@ import * as RTL from "@rbxts/react-testing-library";
 import { describe } from "@rbxts/jest-globals";
 import fireEvent from "@rbxts/react-roblox-fire";
 
-// TS trips over signatures with generic overloads when using bare `typeof RTL.render`
-// conditional types just resolve the last overload
-// and that is enough for us here
+/*
+ * TS trips over signatures with generic overloads when using bare `typeof RTL.render`
+ * conditional types just resolve the last overload
+ * and that is enough for us here
+ */
 type SimplifiedRTLRender = (
 	...args: Parameters<typeof RTL.render>
 ) => ReturnType<typeof RTL.render>;
@@ -31,7 +33,7 @@ export function describeEachReactMode(
 			render: (...args) => {
 				const renderResult = render(...args);
 				const { rerender } = renderResult;
-				renderResult.rerender = ui => rerender(<Wrapper>{ui}</Wrapper>);
+				renderResult.rerender = (ui) => rerender(<Wrapper>{ui}</Wrapper>);
 				return renderResult;
 			},
 		});
@@ -54,5 +56,7 @@ export function fireClickEvent<T extends GuiButton>(
 	inputObject: InputObject = createMockInputObject({}),
 	clickCount = 1,
 ) {
-	fireEvent(instance as GuiButton, "Activated", inputObject, clickCount);
+	RTL.act(() => {
+		fireEvent(instance as GuiButton, "Activated", inputObject, clickCount);
+	});
 }

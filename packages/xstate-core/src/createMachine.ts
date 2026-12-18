@@ -36,41 +36,40 @@ type _GroupTestValues<TTestValue extends string | TestValue> = TTestValue extend
  * The state machine represents the pure logic of a state machine actor.
  *
  * @example
+ * 	```ts
+ * 	import { createMachine } from "@rbxts/xstate";
  *
- * ```ts
- * import { createMachine } from "@rbxts/xstate";
- *
- * const lightMachine = createMachine({
- * 	id: "light",
- * 	initial: "green",
- * 	states: {
- * 		green: {
- * 			on: {
- * 				TIMER: { target: "yellow" },
+ * 	const lightMachine = createMachine({
+ * 		id: "light",
+ * 		initial: "green",
+ * 		states: {
+ * 			green: {
+ * 				on: {
+ * 					TIMER: { target: "yellow" },
+ * 				},
+ * 			},
+ * 			yellow: {
+ * 				on: {
+ * 					TIMER: { target: "red" },
+ * 				},
+ * 			},
+ * 			red: {
+ * 				on: {
+ * 					TIMER: { target: "green" },
+ * 				},
  * 			},
  * 		},
- * 		yellow: {
- * 			on: {
- * 				TIMER: { target: "red" },
- * 			},
- * 		},
- * 		red: {
- * 			on: {
- * 				TIMER: { target: "green" },
- * 			},
- * 		},
- * 	},
- * });
+ * 	});
  *
- * const lightActor = createActor(lightMachine);
- * lightActor.start();
+ * 	const lightActor = createActor(lightMachine);
+ * 	lightActor.start();
  *
- * lightActor.send({ type: "TIMER" });
- * ```
+ * 	lightActor.send({ type: "TIMER" });
+ * 	```;
  *
- * @param config The state machine configuration.
- * @param options DEPRECATED: use `setup({ ... })` or `machine.provide({ ... })`
- *   to provide machine implementations instead.
+ * @param config - The state machine configuration.
+ * @param options - DEPRECATED: use `setup({ ... })` or `machine.provide({ ... })` to provide machine
+ *   implementations instead.
  */
 export function createMachine<
 	TContext extends MachineContext,
@@ -84,9 +83,11 @@ export function createMachine<
 	TOutput extends NonReducibleUnknown,
 	TEmitted extends EventObject,
 	TMeta extends MetaObject,
-	// it's important to have at least one default type parameter here
-	// it allows us to benefit from contextual type instantiation as it makes us to pass the hasInferenceCandidatesOrDefault check in the compiler
-	// we should be able to remove this when we start inferring TConfig, with it we'll always have an inference candidate
+	/*
+	 * it's important to have at least one default type parameter here
+	 * it allows us to benefit from contextual type instantiation as it makes us to pass the hasInferenceCandidatesOrDefault check in the compiler
+	 * we should be able to remove this when we start inferring TConfig, with it we'll always have an inference candidate
+	 */
 	_ = any,
 >(
 	config: {

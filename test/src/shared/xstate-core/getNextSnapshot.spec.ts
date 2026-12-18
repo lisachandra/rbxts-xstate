@@ -25,10 +25,14 @@ describe("getNextSnapshot", () => {
 
 		const init = getInitialSnapshot(logic, undefined);
 		const s1 = getNextSnapshot(logic, init, { type: "next" });
+
 		expect(s1.context.count).toEqual(1);
+
 		const s2 = getNextSnapshot(logic, s1, { type: "next" });
+
 		expect(s2.context.count).toEqual(2);
 	});
+
 	it("should calculate the next snapshot for machine logic", () => {
 		const machine = createMachine({
 			initial: "a",
@@ -56,8 +60,9 @@ describe("getNextSnapshot", () => {
 
 		expect(s2.value).toEqual("c");
 	});
+
 	it("should not execute actions", () => {
-		const fn = jest.fn();
+		const [fn] = jest.fn();
 
 		const machine = createMachine({
 			initial: "a",

@@ -3,10 +3,7 @@ import { EventObject, Snapshot } from "../index";
 import { simpleStringify } from "./utils";
 import { Array } from "@rbxts/luau-polyfill";
 
-/**
- * Deduplicates your paths so that A -> B is not executed separately to A -> B
- * -> C
- */
+/** Deduplicates your paths so that A -> B is not executed separately to A -> B -> C */
 export const deduplicatePaths = <TSnapshot extends Snapshot<unknown>, TEvent extends EventObject>(
 	paths: StatePath<TSnapshot, TEvent>[],
 	serializeEvent: (event: TEvent) => string = simpleStringify,
@@ -17,10 +14,10 @@ export const deduplicatePaths = <TSnapshot extends Snapshot<unknown>, TEvent ext
 		eventSequence: string[];
 	}> = [];
 
-	paths.forEach(path => {
+	paths.forEach((path) => {
 		allPathsWithEventSequence.push({
 			path,
-			eventSequence: path.steps.map(step => serializeEvent(step.event)),
+			eventSequence: path.steps.map((step) => serializeEvent(step.event)),
 		});
 	});
 
@@ -57,5 +54,5 @@ export const deduplicatePaths = <TSnapshot extends Snapshot<unknown>, TEvent ext
 		}
 	}
 
-	return superpathsWithEventSequence.map(path => path.path);
+	return superpathsWithEventSequence.map((path) => path.path);
 };

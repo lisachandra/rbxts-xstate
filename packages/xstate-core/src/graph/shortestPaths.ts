@@ -115,7 +115,7 @@ export function getShortestPaths<TLogic extends AnyActorLogic>(
 	});
 
 	if (resolvedOptions.toState) {
-		return paths.filter(path => resolvedOptions.toState!(path.state)).map(alterPath);
+		return paths.filter((path) => resolvedOptions.toState!(path.state)).map(alterPath);
 	}
 
 	return paths.map(alterPath);

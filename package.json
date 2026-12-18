@@ -1,65 +1,78 @@
 {
 	"name": "rbxts-xstate-monorepo",
+	"version": "0.0.0",
 	"private": true,
 	"description": "Finite State Machines and Statecharts for the Modern Web. (Ported to Roblox-TS)",
-	"scripts": {
-		"postinstall": "manypkg check",
-		"build:packages": "pnpm --filter \"./packages/**\" build",
-		"build:test": "pnpm --filter \"./test/**\" build",
-		"build:transform": "cargo run --manifest-path scripts/rust/transformer/Cargo.toml",
-		"dev:packages": "pnpm --filter \"./packages/**\" dev",
-		"dev:test": "pnpm --filter \"./test/**\" dev",
-		"test": "sh scripts/shell/test-local.sh default.project.json test/src/test/spec.server.luau",
-		"lint": "eslint --cache --quiet",
-		"changeset": "changeset",
-		"release": "pnpm -r publish --access=public && changeset tag",
-		"version": "changeset version",
-		"serve:rojo": "rojo serve default.project.json",
-		"serve:snapshot": "python scripts/python/snapshot-server.py"
+	"homepage": "https://github.com/lisachandra/rbxts-xstate#readme",
+	"bugs": {
+		"url": "https://github.com/lisachandra/rbxts-xstate/issues"
 	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/lisachandra/rbxts-xstate.git"
-	},
+	"license": "MIT",
 	"contributors": [
 		"David Khourshid <davidkpiano@gmail.com>",
 		"lisachandra <lisachandra@proton.me>"
 	],
-	"license": "MIT",
-	"bugs": {
-		"url": "https://github.com/lisachandra/rbxts-xstate/issues"
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/lisachandra/rbxts-xstate.git"
 	},
-	"homepage": "https://github.com/lisachandra/rbxts-xstate#readme",
-	"dependencies": {
-		"@changesets/changelog-github": "^0.4.8",
-		"@changesets/cli": "^2.26.2",
-		"@eslint/js": "^9.7.0",
-		"@manypkg/cli": "^0.21.4",
-		"eslint": "^9.7.0",
-		"eslint-config-prettier": "^9.1.0",
-		"eslint-import-resolver-typescript": "^4.3.4",
-		"eslint-plugin-import-x": "^4.11.0",
-		"eslint-plugin-prettier": "^5.2.1",
-		"eslint-plugin-simple-import-sort": "^12.1.1",
-		"eslint-plugin-unused-imports": "^4.1.4",
-		"husky": "^3.1.0",
-		"isentinel-eslint-plugin-roblox-ts": "^0.0.37",
-		"lint-staged": "^8.2.1",
-		"prettier": "^3.1.0",
-		"prettier-plugin-jsdoc": "^1.3.0",
-		"typescript": "^5.7.3",
-		"typescript-eslint": "^8.16.0"
+	"type": "module",
+	"scripts": {
+		"build": "node ./scripts/build.mjs --scope all",
+		"build:packages": "node ./scripts/build.mjs --scope packages",
+		"build:test": "node ./scripts/build.mjs --scope test",
+		"build:transform": "cargo run --manifest-path scripts/rust/transformer/Cargo.toml",
+		"changeset": "changeset",
+		"clean": "pnpm --parallel run clean",
+		"commit": "cz",
+		"dev": "pnpm -r --parallel run dev",
+		"dev:packages": "pnpm -r --parallel --filter \"./packages/**\" dev",
+		"dev:test": "pnpm -r --parallel --filter \"./test\" dev",
+		"lint": "oxfmt --check && oxlint",
+		"lint:fix": "oxfmt && oxlint --fix",
+		"postinstall": "node ./scripts/hoist.mjs",
+		"prepare": "node .husky/install.mjs && node ./scripts/prepare.mjs",
+		"release": "pnpm -r publish --access=public && changeset tag",
+		"sandcastle": "sandcastle",
+		"sandcastle:all": "sandcastle --issue all",
+		"sandcastle:issue": "sandcastle",
+		"serve:snapshot": "python scripts/python/snapshot-server.py",
+		"setup": "pnpm install --frozen-lockfile && pnpm build",
+		"test": "COLUMNS=${COLUMNS:-$(tput cols 2>/dev/null || echo 80)} FORCE_COLOR=1 pnpm -r --parallel --stream test",
+		"typecheck": "node ./scripts/typecheck.mjs",
+		"version": "changeset version"
 	},
-	"husky": {
-		"hooks": {
-			"pre-commit": "lint-staged"
-		}
-	},
-	"lint-staged": {
-		"*.{ts,tsx,js,jsx,json,md,mdx}": [
-			"prettier --write",
-			"git add"
-		]
-	},
-	"packageManager": "pnpm@10.16.0"
+	"devDependencies": {
+		"@changesets/changelog-github": "catalog:",
+		"@changesets/cli": "catalog:",
+		"@commitlint/cli": "catalog:",
+		"@commitlint/config-conventional": "catalog:",
+		"@commitlint/prompt-cli": "catalog:",
+		"@commitlint/types": "catalog:",
+		"@isentinel/eslint-config": "catalog:",
+		"@isentinel/jest-roblox": "catalog:",
+		"@isentinel/tsconfig": "catalog:",
+		"@lisachandra/sandcastle": "catalog:",
+		"@lisachandra/types": "catalog:",
+		"@rbxts/compiler-types": "catalog:",
+		"@rbxts/services": "catalog:",
+		"@rbxts/types": "catalog:",
+		"@types/node": "catalog:",
+		"@typescript-eslint/eslint-plugin": "catalog:",
+		"eslint": "^10.10.0",
+		"eslint-plugin-jest": "catalog:",
+		"eslint-plugin-jest-extended": "catalog:",
+		"eslint-plugin-react-jsx": "catalog:",
+		"eslint-plugin-react-naming-convention": "catalog:",
+		"eslint-plugin-react-x": "catalog:",
+		"husky": "catalog:",
+		"jiti": "catalog:",
+		"oxfmt": "catalog:",
+		"oxlint": "catalog:",
+		"oxlint-tsgolint": "catalog:",
+		"rbxts-transformer-flamework": "catalog:",
+		"shx": "catalog:",
+		"tsx": "catalog:",
+		"typescript": "catalog:"
+	}
 }

@@ -1,34 +1,35 @@
 {
-	"eslint.lintTask.enable": true,
-	"eslint.run": "onType",
-	"eslint.format.enable": true,
-	"eslint.useFlatConfig": true,
-	"eslint.validate": [
-		"typescript",
-		"typescriptreact",
-		"markdown",
-		"json",
-		"jsonc",
-		"yaml",
-		"toml",
-		"luau"
-	],
-	"eslint.rules.customizations": [
-		{
-			"rule": "prettier/*",
-			"severity": "off",
-			"fixable": true
-		}
-	],
-	"editor.codeActionsOnSave": {
-		"source.fixAll.eslint": "always",
-		"source.organizeImports": "never"
-	},
-	"editor.insertSpaces": false,
-	"editor.tabSize": 4,
-	"editor.detectIndentation": true,
-	"npm.packageManager": "pnpm",
-	"typescript.tsdk": "node_modules/typescript/lib",
+	"js/ts.experimental.useTsgo": true,
+	"js/ts.tsdk.path": "./node_modules/@typescript/native-preview",
+	"js/ts.tsdk.promptToUseWorkspaceVersion": true,
+	"files.eol": "\n",
 	"roblox-ts.command.npm.useNpmScripts": true,
-	"roblox-ts.command.npm.watchScript": "dev:test"
+	"roblox-ts.command.npm.watchScript": "dev",
+	"oxc.typeAware": true,
+	"oxc.tsConfigPath": "${workspaceFolder}\\tsconfig.json",
+	"editor.defaultFormatter": "oxc.oxc-vscode",
+	"editor.codeActionsOnSave": {
+		"source.fixAll.oxc": "always"
+	},
+	"oxc.enable": true,
+	"npm.packageManager": "pnpm",
+	"mise.configureExtensionsUseSymLinks": true,
+	"search.exclude": {
+		"**/.jest-roblox": true
+	},
+	"files.exclude": {
+		"**/.git": true,
+		"**/.svn": true,
+		"**/.hg": true,
+		"**/.DS_Store": true,
+		"**/Thumbs.db": true,
+		"**/out": false,
+		"!**/out": true
+	},
+	"chat.hookFilesLocations": {
+		"./.agents/settings.json": true
+	},
+	"debug.javascript.defaultRuntimeExecutable": {
+		"pwa-node": "${workspaceFolder}\\.vscode\\mise-tools\\node"
+	}
 }

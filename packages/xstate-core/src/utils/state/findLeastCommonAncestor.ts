@@ -6,8 +6,10 @@ export function findLeastCommonAncestor(stateNodes: Array<AnyStateNode>): AnySta
 	const tail = [...stateNodes];
 	const head = tail.remove(0)!;
 	for (const ancestor of getProperAncestors(head, undefined)) {
-		if (tail.every(sn => isDescendant(sn, ancestor))) {
+		if (tail.every((sn) => isDescendant(sn, ancestor))) {
 			return ancestor;
 		}
 	}
+
+	return undefined;
 }

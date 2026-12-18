@@ -42,7 +42,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 			const actorRef = useActorRef(machine);
 
 			React.useEffect(() => {
-				actorRef.subscribe(state => {
+				actorRef.subscribe((state) => {
 					if (state.matches("active")) {
 						done();
 					}
@@ -186,8 +186,8 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 
 		const App = () => {
 			const parentActor = useActorRef(parentMachine);
-			const parentState = useSelector(parentActor, s => s);
-			const childState = useSelector(parentState.context.childRef, s => s);
+			const parentState = useSelector(parentActor, (s) => s);
+			const childState = useSelector(parentState.context.childRef, (s) => s);
 
 			return (
 				<frame>
@@ -247,7 +247,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 
 		const App = () => {
 			const [parentState, parentSend] = useMachine(parentMachine);
-			const childState = useSelector(parentState.context.childRef, s => s);
+			const childState = useSelector(parentState.context.childRef, (s) => s);
 
 			return (
 				<frame>
@@ -277,7 +277,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 	});
 
 	it("should deliver messages sent from an effect to the root actor registered in the system", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const m = createMachine({
 			on: {
 				PING: {
@@ -311,7 +311,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 
 		const App = () => {
 			const actorRef = useActorRef(someLogic);
-			const count = useSelector(actorRef, state => state);
+			const count = useSelector(actorRef, (state) => state);
 
 			return (
 				<textbutton
@@ -335,12 +335,12 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 
 	it("should work with a promise actor", async () => {
 		const promiseLogic = fromPromise(
-			() => new Promise<number>(resolve => setTimeout(() => resolve(42), 100)),
+			() => new Promise<number>((resolve) => setTimeout(() => resolve(42), 100)),
 		);
 
 		const App = () => {
 			const actorRef = useActorRef(promiseLogic);
-			const count = useSelector(actorRef, state => state);
+			const count = useSelector(actorRef, (state) => state);
 
 			return <textlabel Tag="data-testid=count" Text={`${count.output}`}></textlabel>;
 		};
@@ -385,7 +385,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 		const ChildTest: React.FC<{
 			actor: ActorRefFrom<typeof childMachine>;
 		}> = ({ actor }) => {
-			const state = useSelector(actor, s => s);
+			const state = useSelector(actor, (s) => s);
 
 			expect(state.value).toEqual("active");
 
@@ -402,10 +402,10 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 			const actorRef = useActorRef(machine);
 			const childActor = useSelector(
 				actorRef,
-				s => s.children.child as ActorRefFrom<typeof childMachine>,
+				(s) => s.children.child as ActorRefFrom<typeof childMachine>,
 			);
 
-			isDone = useSelector(actorRef, s => s.matches("success"));
+			isDone = useSelector(actorRef, (s) => s.matches("success"));
 
 			return <ChildTest actor={childActor} />;
 		};
@@ -445,7 +445,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 		const ChildTest: React.FC<{
 			actor: ActorRefFrom<typeof childMachine>;
 		}> = ({ actor }) => {
-			const state = useSelector(actor, s => s);
+			const state = useSelector(actor, (s) => s);
 
 			expect(state.value).toEqual("active");
 
@@ -462,10 +462,10 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 			const actorRef = useActorRef(machine);
 			const childActor = useSelector(
 				actorRef,
-				s => s.children.child as ActorRefFrom<typeof childMachine>,
+				(s) => s.children.child as ActorRefFrom<typeof childMachine>,
 			);
 
-			isDone = useSelector(actorRef, s => s.matches("success"));
+			isDone = useSelector(actorRef, (s) => s.matches("success"));
 
 			return <ChildTest actor={childActor} />;
 		};
@@ -494,7 +494,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 		function Test() {
 			const [machine, setMachine] = React.useState(machine1);
 			const actorRef = useActorRef(machine);
-			const value = useSelector(actorRef, state => state.value);
+			const value = useSelector(actorRef, (state) => state.value);
 
 			return (
 				<frame>
@@ -553,7 +553,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 		function Test() {
 			const [machine, setMachine] = React.useState(machine1);
 			const actorRef = useActorRef(machine);
-			const value = useSelector(actorRef, state => state.value);
+			const value = useSelector(actorRef, (state) => state.value);
 
 			return (
 				<frame>
@@ -620,10 +620,12 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 
 		fireClickEvent(screen.getByText("Reload machine") as TextButton);
 
-		// while those numbers might be a little bit surprising at first glance they are actually correct
-		// we are using the "derive state from props pattern" here and that involves 2 renders
-		// so we have a first render and then two other renders when the machine changes
-		// in strict mode only regular renders are doubled but the render scheduled by a state change in render is not
+		/*
+		 * while those numbers might be a little bit surprising at first glance they are actually correct
+		 * we are using the "derive state from props pattern" here and that involves 2 renders
+		 * so we have a first render and then two other renders when the machine changes
+		 * in strict mode only regular renders are doubled but the render scheduled by a state change in render is not
+		 */
 		expect(rerenders).toBe(suiteKey === "strict" ? 5 : 3);
 	});
 
@@ -641,7 +643,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 		function Test() {
 			const [machine, setMachine] = React.useState(machine1);
 			const actorRef = useActorRef(machine);
-			const tag = useSelector(actorRef, state => [...state.tags][0]);
+			const tag = useSelector(actorRef, (state) => [...state.tags][0]);
 
 			detectedInconsistency ||= (machine.config.tags as Array<unknown>)[0] !== tag;
 
@@ -684,7 +686,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 
 			const [machine, setMachine] = React.useState(machine1);
 			const actorRef = useActorRef(machine);
-			const tag = useSelector(actorRef, state => [...state.tags][0]);
+			const tag = useSelector(actorRef, (state) => [...state.tags][0]);
 
 			return (
 				<frame>
@@ -708,7 +710,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 	});
 
 	it("should be able to rehydrate an inline actor when changing machines", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const createSampleMachine = (counter: number) => {
 			const child = createMachine({
@@ -772,14 +774,16 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 		fireClickEvent(screen.getByText("Send event") as TextButton);
 
 		expect(spy.mock.calls).toHaveLength(1);
-		// we don't have any means to rehydrate an inline actor with a new src (can't locate its new src)
-		// so the best we can do is to reuse the old src
+		/*
+		 * we don't have any means to rehydrate an inline actor with a new src (can't locate its new src)
+		 * so the best we can do is to reuse the old src
+		 */
 		expect((spy.mock.calls as Array<Array<unknown>>)[0][0]).toBe(1);
 	});
 
 	it("should execute action bound to a specific machine's instance when the action is provided in render", () => {
-		const spy1 = jest.fn();
-		const spy2 = jest.fn();
+		const [spy1] = jest.fn();
+		const [spy2] = jest.fn();
 
 		const machine = createMachine({
 			on: {
@@ -829,7 +833,7 @@ describeEachReactMode("useActorRef (%s)", ({ suiteKey, render }) => {
 	});
 
 	it("should execute an initial entry action once", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			entry: spy,

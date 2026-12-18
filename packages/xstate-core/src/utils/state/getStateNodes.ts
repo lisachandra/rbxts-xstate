@@ -5,7 +5,7 @@ import { getStateNode } from "./getStateNode";
 /**
  * Returns the state nodes represented by the current state value.
  *
- * @param stateValue The state value or State instance
+ * @param stateValue - The state value or State instance.
  */
 
 export function getStateNodes(
@@ -22,8 +22,8 @@ export function getStateNodes(
 
 	const childStateKeys = Object.keys(stateValue);
 	const childStateNodes: Array<AnyStateNode> = childStateKeys
-		.map(subStateKey => getStateNode(stateNode, subStateKey as string))
-		.filter(value => (value ? true : false));
+		.map((subStateKey) => getStateNode(stateNode, subStateKey as string))
+		.filter((value) => (value ? true : false));
 
 	return Array.concat(
 		[stateNode.machine.root, stateNode],

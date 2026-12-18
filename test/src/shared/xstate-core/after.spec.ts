@@ -49,18 +49,21 @@ describe("delayed transitions", () => {
 		jest.useFakeTimers();
 
 		const actorRef = createActor(lightMachine).start();
+
 		expect(actorRef.getSnapshot().value).toBe("green");
 
 		jest.advanceTimersByTime(500);
+
 		expect(actorRef.getSnapshot().value).toBe("green");
 
 		jest.advanceTimersByTime(510);
+
 		expect(actorRef.getSnapshot().value).toBe("yellow");
 	});
 
 	it("should not try to clear an undefined timeout when exiting source state of a delayed transition", async () => {
 		// https://github.com/statelyai/xstate/issues/5001
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			initial: "green",
@@ -86,6 +89,7 @@ describe("delayed transitions", () => {
 
 		// when the after transition gets executed it tries to clear its own timer when exiting its source state
 		await sleep(5);
+
 		expect(actorRef.getSnapshot().value).toBe("yellow");
 		expect(spy.mock.calls).toHaveLength(0);
 	});
@@ -160,6 +164,7 @@ describe("delayed transitions", () => {
 		actor.subscribe({
 			complete: () => {
 				expect(actual).toEqual(["entered one", "entered two", "entered three"]);
+
 				done();
 			},
 		});
@@ -168,7 +173,7 @@ describe("delayed transitions", () => {
 
 	it("should defer a single send event for a delayed conditional transition (#886)", () => {
 		jest.useFakeTimers();
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			initial: "X",
 			states: {
@@ -199,6 +204,7 @@ describe("delayed transitions", () => {
 		createActor(machine).start();
 
 		jest.advanceTimersByTime(10);
+
 		expect(spy).never.toHaveBeenCalled();
 	});
 
@@ -270,7 +276,7 @@ describe("delayed transitions", () => {
 	describe("delay expressions", () => {
 		it("should evaluate the expression (function) to determine the delay", () => {
 			jest.useFakeTimers();
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 			const context = {
 				delay: 500,
 			};
@@ -301,15 +307,17 @@ describe("delayed transitions", () => {
 			expect(actor.getSnapshot().value).toBe("inactive");
 
 			jest.advanceTimersByTime(300);
+
 			expect(actor.getSnapshot().value).toBe("inactive");
 
 			jest.advanceTimersByTime(200);
+
 			expect(actor.getSnapshot().value).toBe("active");
 		});
 
 		it("should evaluate the expression (string) to determine the delay", () => {
 			jest.useFakeTimers();
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 			const machine = createMachine(
 				{
 					initial: "inactive",
@@ -348,9 +356,11 @@ describe("delayed transitions", () => {
 			expect(actor.getSnapshot().value).toBe("active");
 
 			jest.advanceTimersByTime(300);
+
 			expect(actor.getSnapshot().value).toBe("active");
 
 			jest.advanceTimersByTime(200);
+
 			expect(actor.getSnapshot().value).toBe("inactive");
 		});
 	});

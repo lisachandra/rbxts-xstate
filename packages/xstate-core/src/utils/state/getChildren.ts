@@ -14,6 +14,6 @@ export function getChildren<TContext extends MachineContext, TE extends EventObj
 ): Array<StateNode<TContext, TE>> {
 	return Object.keys(stateNode.states)
 		.sort((a, b) => sortByOrder(stateNode, a, b))
-		.map(key => stateNode.states[key])
-		.filter(sn => sn.type !== "history");
+		.map((key) => stateNode.states[key])
+		.filter((sn) => sn.type !== "history");
 }

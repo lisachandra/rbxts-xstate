@@ -5,7 +5,7 @@ import { Object } from "@rbxts/luau-polyfill";
 import { HttpService } from "@rbxts/services";
 import { JSON } from "@rbxts/xstate/out/utils/polyfill/json";
 
-describe("Example 6.17", () => {
+describe("example 6.17", () => {
 	const machine = createMachine({
 		initial: "X",
 		states: {
@@ -54,8 +54,8 @@ describe("Example 6.17", () => {
 		},
 	};
 
-	Object.keys(expected).forEach(fromState => {
-		Object.keys(expected[fromState]).forEach(eventTypes => {
+	Object.keys(expected).forEach((fromState) => {
+		Object.keys(expected[fromState]).forEach((eventTypes) => {
 			const toState = expected[fromState][eventTypes];
 
 			it(`should go from ${fromState} to ${JSON.stringify(toState)} on ${eventTypes}`, () => {
@@ -67,7 +67,7 @@ describe("Example 6.17", () => {
 	});
 });
 
-describe("Jump to ID", () => {
+describe("jump to ID", () => {
 	const machine = createMachine({
 		initial: "X",
 		states: {
@@ -117,8 +117,8 @@ describe("Jump to ID", () => {
 		},
 	};
 
-	Object.keys(expected).forEach(fromState => {
-		Object.keys(expected[fromState]).forEach(eventTypes => {
+	Object.keys(expected).forEach((fromState) => {
+		Object.keys(expected[fromState]).forEach((eventTypes) => {
 			const toState = expected[fromState][eventTypes];
 
 			it(`should go from ${fromState} to ${JSON.stringify(toState)} on ${eventTypes}`, () => {

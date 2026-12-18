@@ -23,6 +23,7 @@ describe("spawn inside machine", () => {
 		});
 
 		const actor = createActor(machine).start();
+
 		expect(actor.system.get("test")).toBeDefined();
 	});
 });

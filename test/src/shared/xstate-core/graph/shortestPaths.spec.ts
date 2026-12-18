@@ -36,8 +36,10 @@ describe("getShortestPaths", () => {
 					},
 				},
 				d: {
-					// If we reach this state, this will cause an infinite loop
-					// if the stop condition does not stop the algorithm
+					/*
+					 * If we reach this state, this will cause an infinite loop
+					 * if the stop condition does not stop the algorithm
+					 */
 					on: {
 						NEXT: {
 							target: "d",
@@ -51,7 +53,7 @@ describe("getShortestPaths", () => {
 		});
 
 		const p = getShortestPaths(m, {
-			toState: state => state.matches("c"),
+			toState: (state) => state.matches("c"),
 		});
 
 		expect(p).toHaveLength(1);
@@ -87,21 +89,21 @@ describe("getShortestPaths", () => {
 		});
 
 		const pathsToB = getShortestPaths(m, {
-			toState: state => state.matches("b"),
+			toState: (state) => state.matches("b"),
 		});
-		const paths = Array.flatMap(pathsToB, path => {
+		const paths = Array.flatMap(pathsToB, (path) => {
 			const pathsToY = getShortestPaths(m, {
 				fromState: path.state,
-				toState: state => state.matches("y"),
+				toState: (state) => state.matches("y"),
 			});
 
-			return pathsToY.map(pathToY => {
+			return pathsToY.map((pathToY) => {
 				return joinPaths(path, pathToY);
 			});
 		});
 
 		expect(paths).toHaveLength(1);
-		expect(paths[0].steps.map(s => s.event.type)).toEqual([
+		expect(paths[0].steps.map((s) => s.event.type)).toEqual([
 			"xstate.init",
 			"TO_B",
 			"NEXT_B_TO_X",
@@ -140,11 +142,11 @@ describe("getShortestPaths", () => {
 					todo: "two",
 				} as const,
 			],
-			stopWhen: state => state.context.todos.size() >= 3,
+			stopWhen: (state) => state.context.todos.size() >= 3,
 		});
 
 		const pathWithTwoTodos = shortestPaths.filter(
-			path =>
+			(path) =>
 				path.state.context.todos.includes("one") &&
 				path.state.context.todos.includes("two"),
 		);
@@ -167,7 +169,7 @@ describe("getShortestPaths", () => {
 
 		const shortestPaths = getShortestPaths(machine);
 
-		expect(shortestPaths.map(p => p.steps.map(s => s.event.type))).toEqual([
+		expect(shortestPaths.map((p) => p.steps.map((s) => s.event.type))).toEqual([
 			["xstate.init"],
 			["xstate.init", "xstate.after.1000.(machine).a"],
 		]);

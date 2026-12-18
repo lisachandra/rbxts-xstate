@@ -17,8 +17,8 @@ export function addAncestorStatesToEnter(
 			statesToEnter.add(anc);
 		}
 		if (anc.type === "parallel") {
-			for (const child of getChildren(anc).filter(sn => !isHistoryNode(sn))) {
-				if (![...statesToEnter].some(s => isDescendant(s, child))) {
+			for (const child of getChildren(anc).filter((sn) => !isHistoryNode(sn))) {
+				if (![...statesToEnter].some((s) => isDescendant(s, child))) {
 					statesToEnter.add(child);
 					addDescendantStatesToEnter(
 						child,
@@ -119,8 +119,8 @@ export function addDescendantStatesToEnter<
 			);
 		} else {
 			if (stateNode.type === "parallel") {
-				for (const child of getChildren(stateNode).filter(sn => !isHistoryNode(sn))) {
-					if (![...statesToEnter].some(s => isDescendant(s, child))) {
+				for (const child of getChildren(stateNode).filter((sn) => !isHistoryNode(sn))) {
+					if (![...statesToEnter].some((s) => isDescendant(s, child))) {
 						if (!isHistoryNode(child)) {
 							statesToEnter.add(child);
 							statesForDefaultEntry.add(child);

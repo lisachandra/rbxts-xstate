@@ -27,7 +27,7 @@ import { omit } from "utils/misc/omit";
 /**
  * Returns all state nodes of the given `node`.
  *
- * @param stateNode State node to recursively get child state nodes from
+ * @param stateNode - State node to recursively get child state nodes from.
  */
 export function getStateNodes(stateNode: AnyStateNode | AnyStateMachine): AnyStateNode[] {
 	const { states } = stateNode;
@@ -59,7 +59,7 @@ function getChildren(stateNode: AnyStateNode): AnyStateNode[] {
 
 	const children = Object.keys(stateNode.states)
 		.sort((a, b) => sortByOrder(stateNode, a, b))
-		.map(key => {
+		.map((key) => {
 			return stateNode.states[key];
 		});
 
@@ -99,11 +99,11 @@ export function createDefaultMachineOptions<TMachine extends AnyStateMachine>(
 	> = {
 		serializeState: serializeSnapshot,
 		serializeEvent,
-		events: state => {
+		events: (state) => {
 			const events = typeIs(getEvents, "function") ? getEvents(state) : (getEvents ?? []);
 			return Array.flatMap(__unsafe_getAllOwnEventDescriptors(state), (typed: unknown) => {
 				const matchingEvents = (events as never as defined[]).filter(
-					ev => (ev as { type: unknown }).type === typed,
+					(ev) => (ev as { type: unknown }).type === typed,
 				);
 				if (matchingEvents.size()) {
 					return matchingEvents;
@@ -122,7 +122,7 @@ export function createDefaultMachineOptions<TMachine extends AnyStateMachine>(
 
 export function createDefaultLogicOptions(): TraversalOptions<any, any, any> {
 	return {
-		serializeState: state => JSON.stringify(state),
+		serializeState: (state) => JSON.stringify(state),
 		serializeEvent,
 	};
 }
@@ -200,7 +200,7 @@ export function resolveTraversalOptions<TLogic extends AnyActorLogic>(
 	const serializeState =
 		traversalOptions?.serializeState ??
 		resolvedDefaultOptions?.serializeState ??
-		(state => JSON.stringify(state));
+		((state) => JSON.stringify(state));
 	const traversalConfig: TraversalConfig<
 		ReturnType<TLogic["transition"]>,
 		EventFromLogic<TLogic>
@@ -211,8 +211,10 @@ export function resolveTraversalOptions<TLogic extends AnyActorLogic>(
 		limit: math.huge,
 		fromState: undefined,
 		toState: undefined,
-		// Traversal should not continue past the `toState` predicate
-		// since the target state has already been reached at that point
+		/*
+		 * Traversal should not continue past the `toState` predicate
+		 * since the target state has already been reached at that point
+		 */
 		stopWhen: traversalOptions?.toState,
 		...resolvedDefaultOptions,
 		...traversalOptions,

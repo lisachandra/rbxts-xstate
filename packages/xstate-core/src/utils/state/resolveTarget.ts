@@ -13,7 +13,7 @@ export function resolveTarget(
 		// an undefined target signals that the state node should not transition from that state when receiving that event
 		return undefined;
 	}
-	return targets.map(target => {
+	return targets.map((target) => {
 		if (!typeIs(target, "string")) {
 			return target;
 		}
@@ -22,8 +22,10 @@ export function resolveTarget(
 		}
 
 		const isInternalTarget = indexString(target, 0) === STATE_DELIMITER;
-		// If internal target is defined on machine,
-		// do not include machine key on target
+		/*
+		 * If internal target is defined on machine,
+		 * do not include machine key on target
+		 */
 		if (isInternalTarget && !stateNode.parent) {
 			return getStateNodeByPath(stateNode, String.slice(target, 1 + 1));
 		}

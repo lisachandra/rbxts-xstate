@@ -23,7 +23,7 @@ import {
 	createMachine,
 } from "@rbxts/xstate";
 
-describe("ContextFrom", () => {
+describe("contextFrom", () => {
 	it("should return context of a machine", () => {
 		const machine = createMachine({
 			types: {
@@ -50,7 +50,7 @@ describe("ContextFrom", () => {
 	});
 });
 
-describe("EventFrom", () => {
+describe("eventFrom", () => {
 	it("should return events for a machine", () => {
 		const machine = createMachine({
 			types: {
@@ -100,7 +100,7 @@ describe("EventFrom", () => {
 	});
 });
 
-describe("MachineImplementationsFrom", () => {
+describe("machineImplementationsFrom", () => {
 	it("should return implementations for a machine", () => {
 		const machine = createMachine({
 			context: {
@@ -146,7 +146,7 @@ describe("MachineImplementationsFrom", () => {
 	});
 });
 
-describe("StateValueFrom", () => {
+describe("stateValueFrom", () => {
 	it("should return any from a machine", () => {
 		const machine = createMachine({});
 
@@ -156,7 +156,7 @@ describe("StateValueFrom", () => {
 	});
 });
 
-describe("SnapshotFrom", () => {
+describe("snapshotFrom", () => {
 	it("should return state type from a service that has concrete event type", () => {
 		const service = createActor(
 			createMachine({
@@ -198,7 +198,7 @@ describe("SnapshotFrom", () => {
 	});
 });
 
-describe("ActorRefFrom", () => {
+describe("actorRefFrom", () => {
 	it("should return `ActorRef` based on actor logic", () => {
 		const logic: ActorLogic<Snapshot<undefined>, { type: "TEST" }> = {
 			transition(state) {

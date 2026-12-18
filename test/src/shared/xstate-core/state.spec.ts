@@ -115,7 +115,7 @@ const exampleMachine = createMachine({
 	},
 });
 
-describe("State", () => {
+describe("state", () => {
 	describe("status", () => {
 		it("should show that a machine has not reached its final state", () => {
 			expect(createActor(exampleMachine).getSnapshot().status).never.toBe("done");
@@ -124,6 +124,7 @@ describe("State", () => {
 		it("should show that a machine has reached its final state", () => {
 			const actorRef = createActor(exampleMachine).start();
 			actorRef.send({ type: "TO_FINAL" });
+
 			expect(actorRef.getSnapshot().status).toBe("done");
 		});
 	});
@@ -364,6 +365,7 @@ describe("State", () => {
 
 			const service = createActor(machine).start();
 			service.getSnapshot().can({ type: "SPAWN" });
+
 			expect(spawned).toBe(false);
 		});
 
@@ -373,7 +375,7 @@ describe("State", () => {
 				context: {},
 				on: {
 					EVENT: {
-						actions: assign(ctx => {
+						actions: assign((ctx) => {
 							// Side-effect just for testing
 							executed = true;
 							return ctx;
@@ -395,7 +397,7 @@ describe("State", () => {
 				context: {},
 				on: {
 					EVENT: {
-						actions: assign(ctx => {
+						actions: assign((ctx) => {
 							// Side-effect just for testing
 							executed = true;
 							return ctx;
@@ -497,6 +499,7 @@ describe("State", () => {
 	describe(".status", () => {
 		it("should be 'stopped' after a running actor gets stopped", () => {
 			const snapshot = createActor(createMachine({})).start().stop().getSnapshot();
+
 			expect(snapshot.status).toBe("stopped");
 		});
 	});

@@ -87,8 +87,10 @@ export function getPathsFromEvents<
 		state = nextState;
 	}
 
-	// If it is expected to reach a specific state (`toState`) and that state
-	// isn't reached, there are no paths
+	/*
+	 * If it is expected to reach a specific state (`toState`) and that state
+	 * isn't reached, there are no paths
+	 */
 	if (resolvedOptions.toState && !resolvedOptions.toState(state)) {
 		return [];
 	}

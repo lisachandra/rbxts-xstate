@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 
 describe("entry/exit actions", () => {
-	describe("State.actions", () => {
+	describe("state.actions", () => {
 		it("should return the entry actions of an initial state", () => {
 			const machine = createMachine({
 				initial: "green",
@@ -426,9 +426,9 @@ describe("entry/exit actions", () => {
 		});
 
 		it("should work with function actions", () => {
-			const entrySpy = jest.fn();
-			const exitSpy = jest.fn();
-			const transitionSpy = jest.fn();
+			const [entrySpy] = jest.fn();
+			const [exitSpy] = jest.fn();
+			const [transitionSpy] = jest.fn();
 
 			const machine = createMachine({
 				initial: "a",
@@ -557,7 +557,7 @@ describe("entry/exit actions", () => {
 		});
 
 		it("shouldn't use a referenced custom action over a builtin one when there is a naming conflict", () => {
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 			const machine = createMachine(
 				{
 					context: {
@@ -584,7 +584,7 @@ describe("entry/exit actions", () => {
 		});
 
 		it("shouldn't use a referenced custom action over an inline one when there is a naming conflict", () => {
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 			let called = false;
 
 			const machine = createMachine(
@@ -613,8 +613,8 @@ describe("entry/exit actions", () => {
 		});
 
 		it("root entry/exit actions should be called on root reentering transitions", () => {
-			const entrySpy = jest.fn();
-			const exitSpy = jest.fn();
+			const [entrySpy] = jest.fn();
+			const [exitSpy] = jest.fn();
 
 			const machine = createMachine({
 				id: "root",
@@ -891,6 +891,7 @@ describe("entry/exit actions", () => {
 			flushTracked();
 
 			actor.send({ type: "RESTART" });
+
 			expect(flushTracked()).toEqual([
 				"exit: green.walk",
 				"exit: green",
@@ -1400,6 +1401,7 @@ describe("entry/exit actions", () => {
 
 			setTimeout(() => {
 				expect(flushTracked()).toEqual([]);
+
 				done();
 			}, 50);
 		});
@@ -1445,6 +1447,7 @@ describe("entry/exit actions", () => {
 				complete: () => {
 					expect(exitCalled).toBeTruthy();
 					expect(childExitCalled).toBeTruthy();
+
 					done();
 				},
 			});
@@ -1454,8 +1457,8 @@ describe("entry/exit actions", () => {
 
 	describe("when stopped", () => {
 		it("exit actions should not be called when stopping a machine", () => {
-			const rootSpy = jest.fn();
-			const childSpy = jest.fn();
+			const [rootSpy] = jest.fn();
+			const [childSpy] = jest.fn();
 
 			const machine = createMachine({
 				exit: rootSpy,
@@ -1524,9 +1527,11 @@ describe("entry/exit actions", () => {
 			expect(() => interpreter.stop()).never.toThrow();
 		});
 
-		// TODO: determine if the sendParent action should execute when the child actor is stopped.
-		// If it shouldn't be, we need to clarify whether exit actions in general should be executed on machine stop,
-		// since this is contradictory to other tests.
+		/*
+		 * TODO: determine if the sendParent action should execute when the child actor is stopped.
+		 * If it shouldn't be, we need to clarify whether exit actions in general should be executed on machine stop,
+		 * since this is contradictory to other tests.
+		 */
 		it.skip("sent events from exit handlers of a stopped child should not be received by the parent", () => {
 			const child = createMachine({
 				id: "child",
@@ -1612,7 +1617,7 @@ describe("entry/exit actions", () => {
 		});
 
 		it("sent events from exit handlers of a stopped child should not be received by its children", () => {
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 
 			const grandchild = createMachine({
 				id: "grandchild",
@@ -1655,7 +1660,7 @@ describe("entry/exit actions", () => {
 		});
 
 		it("sent events from exit handlers of a done child should be received by its children", () => {
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 
 			const grandchild = createMachine({
 				id: "grandchild",
@@ -1726,7 +1731,7 @@ describe("entry/exit actions", () => {
 		});
 
 		it("should note execute referenced custom actions correctly when stopping an interpreter", () => {
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 			const parent = createMachine(
 				{
 					id: "parent",
@@ -1898,6 +1903,7 @@ describe("initial actions", () => {
 			},
 		});
 		createActor(machine).start();
+
 		expect(actual).toEqual(["initialA", "entryA"]);
 	});
 
@@ -1934,7 +1940,7 @@ describe("initial actions", () => {
 	});
 
 	it("should execute actions of initial transitions only once when taking an explicit transition", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			initial: "a",
 			states: {
@@ -1968,11 +1974,12 @@ describe("initial actions", () => {
 		actorRef.send({
 			type: "NEXT",
 		});
+
 		expect(spy.mock.calls).toEqual([["initial in b"], ["initial in b_child"]]);
 	});
 
 	it("should execute actions of all initial transitions resolving to the initial state value", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			initial: {
 				target: "a",
@@ -1992,11 +1999,12 @@ describe("initial actions", () => {
 		});
 
 		createActor(machine).start();
+
 		expect(spy.mock.calls).toEqual([["root"], ["inner"]]);
 	});
 
 	it("should execute actions of the initial transition when taking a root reentering self-transition", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			id: "root",
 			initial: {
@@ -2033,7 +2041,7 @@ describe("initial actions", () => {
 
 describe("actions on invalid transition", () => {
 	it("should not recall previous actions", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			initial: "idle",
 			states: {
@@ -2051,9 +2059,11 @@ describe("actions on invalid transition", () => {
 		const actor = createActor(machine).start();
 
 		actor.send({ type: "STOP" });
+
 		expect(spy).toHaveBeenCalledTimes(1);
 
 		actor.send({ type: "INVALID" });
+
 		expect(spy).toHaveBeenCalledTimes(1);
 	});
 });
@@ -2071,7 +2081,7 @@ describe("actions config", () => {
 	const definedAction = () => {};
 
 	it("should reference actions defined in actions parameter of machine options (entry actions)", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			initial: "a",
 			states: {
@@ -2100,7 +2110,7 @@ describe("actions config", () => {
 	});
 
 	it("should reference actions defined in actions parameter of machine options (initial state)", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine(
 			{
 				entry: ["definedAction", { type: "definedAction" }, "undefinedAction"],
@@ -2149,15 +2159,17 @@ describe("actions config", () => {
 		actorRef.send({ type: "EVENT" });
 		const snapshot = actorRef.getSnapshot();
 
-		// expect(snapshot.actions).toEqual([
-		//   expect.objectContaining({
-		//     type: 'definedAction'
-		//   }),
-		//   expect.objectContaining({
-		//     type: 'updateContext'
-		//   })
-		// ]);
-		// TODO: specify which actions other actions came from
+		/*
+		 * expect(snapshot.actions).toEqual([
+		 *   expect.objectContaining({
+		 *     type: 'definedAction'
+		 *   }),
+		 *   expect.objectContaining({
+		 *     type: 'updateContext'
+		 *   })
+		 * ]);
+		 * TODO: specify which actions other actions came from
+		 */
 
 		expect(snapshot.context).toEqual({ count: 10 });
 	});
@@ -2198,7 +2210,7 @@ describe("actions config", () => {
 
 describe("action meta", () => {
 	it("should provide the original params", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const testMachine = createMachine(
 			{
@@ -2232,7 +2244,7 @@ describe("action meta", () => {
 	});
 
 	it("should provide undefined params when it was configured as string", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const testMachine = createMachine(
 			{
@@ -2259,7 +2271,7 @@ describe("action meta", () => {
 	});
 
 	it("should provide the action with resolved params when they are dynamic", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -2285,7 +2297,7 @@ describe("action meta", () => {
 	});
 
 	it("should resolve dynamic params using context value", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -2314,7 +2326,7 @@ describe("action meta", () => {
 	});
 
 	it("should resolve dynamic params using event value", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -2469,7 +2481,7 @@ describe("forwardTo()", () => {
 			},
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 		actorRef.subscribe({
@@ -2494,6 +2506,7 @@ describe("log()", () => {
 			entry: log("some string", "string label"),
 		});
 		createActor(machine, { logger: logSpy as never }).start();
+
 		expect(logSpy.mock.calls).toEqual([["string label", "some string"]]);
 	});
 
@@ -2515,7 +2528,7 @@ describe("log()", () => {
 
 describe("enqueueActions", () => {
 	it("should execute a simple referenced action", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -2536,8 +2549,8 @@ describe("enqueueActions", () => {
 	});
 
 	it("should execute multiple different referenced actions", () => {
-		const spy1 = jest.fn();
-		const spy2 = jest.fn();
+		const [spy1] = jest.fn();
+		const [spy2] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -2561,7 +2574,7 @@ describe("enqueueActions", () => {
 	});
 
 	it("should execute multiple same referenced actions", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -2583,7 +2596,7 @@ describe("enqueueActions", () => {
 	});
 
 	it("should execute a parameterized action", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -2613,7 +2626,7 @@ describe("enqueueActions", () => {
 	});
 
 	it("should execute a function", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			entry: enqueueActions(({ enqueue }) => {
@@ -2627,7 +2640,7 @@ describe("enqueueActions", () => {
 	});
 
 	it("should execute a builtin action using its own action creator", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			on: {
@@ -2654,7 +2667,7 @@ describe("enqueueActions", () => {
 	});
 
 	it("should execute a builtin action using its bound action creator", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			on: {
@@ -2696,7 +2709,7 @@ describe("enqueueActions", () => {
 	});
 
 	it("should be able to check a simple referenced guard", () => {
-		const spy = jest.fn().mockImplementation(() => true);
+		const [spy] = jest.fn(() => true);
 		const machine = createMachine(
 			{
 				context: {
@@ -2719,7 +2732,7 @@ describe("enqueueActions", () => {
 	});
 
 	it("should be able to check a parameterized guard", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -2758,6 +2771,7 @@ describe("enqueueActions", () => {
 
 	it("should provide self", () => {
 		expect.assertions(1);
+
 		const machine = createMachine({
 			entry: enqueueActions(({ self: itself }) => {
 				expect(itself["send" as never]).toBeDefined();
@@ -2799,7 +2813,7 @@ describe("enqueueActions", () => {
 			},
 		});
 
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const parentMachine = setup({
 			types: {} as { events: ParentEvent },
@@ -2845,7 +2859,7 @@ describe("enqueueActions", () => {
 			entry: "sendToParent",
 		});
 
-		const parentSpy = jest.fn();
+		const [parentSpy] = jest.fn();
 
 		const parentMachine = setup({
 			types: {} as { events: ParentEvent },
@@ -2871,7 +2885,7 @@ describe("enqueueActions", () => {
 
 describe("sendParent", () => {
 	// https://github.com/statelyai/xstate/issues/711
-	it("TS: should compile for any event", () => {
+	it("tS: should compile for any event", () => {
 		interface ChildEvent {
 			type: "CHILD";
 		}
@@ -3060,6 +3074,7 @@ describe("sendTo", () => {
 
 	it("should be able to read from event", () => {
 		expect.assertions(1);
+
 		const machine = createMachine({
 			types: {} as {
 				context: Record<string, CallbackActorRef<EventObject>>;
@@ -3069,7 +3084,7 @@ describe("sendTo", () => {
 			context: ({ spawn }) => ({
 				foo: spawn(
 					fromCallback(({ receive }) => {
-						receive(event => {
+						receive((event) => {
 							expect(event).toEqual({ type: "EVENT" });
 						});
 					}),
@@ -3102,7 +3117,7 @@ describe("sendTo", () => {
 			entry: sendTo("child", "a string"),
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 		actorRef.subscribe({
@@ -3120,7 +3135,7 @@ describe("sendTo", () => {
 	});
 
 	it('a self-event "handler" of an event sent using sendTo should be able to read updated snapshot of self', () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			context: {
 				counter: 0,
@@ -3161,7 +3176,7 @@ describe("sendTo", () => {
 	});
 
 	it("should not attempt to deliver a delayed event to the spawned actor's ID that was stopped since the event was scheduled", async () => {
-		const spy1 = jest.fn();
+		const [spy1] = jest.fn();
 
 		const child1 = createMachine({
 			on: {
@@ -3171,7 +3186,7 @@ describe("sendTo", () => {
 			},
 		});
 
-		const spy2 = jest.fn();
+		const [spy2] = jest.fn();
 
 		const child2 = createMachine({
 			on: {
@@ -3229,7 +3244,7 @@ describe("sendTo", () => {
 	});
 
 	it("should not attempt to deliver a delayed event to the invoked actor's ID that was stopped since the event was scheduled", async () => {
-		const spy1 = jest.fn();
+		const [spy1] = jest.fn();
 
 		const child1 = createMachine({
 			on: {
@@ -3239,7 +3254,7 @@ describe("sendTo", () => {
 			},
 		});
 
-		const spy2 = jest.fn();
+		const [spy2] = jest.fn();
 
 		const child2 = createMachine({
 			on: {
@@ -3362,6 +3377,7 @@ describe("raise", () => {
 		expect(service.getSnapshot().value).toEqual("a");
 
 		await sleep(0);
+
 		// The state should be changed now
 		expect(service.getSnapshot().value).toEqual("b");
 	});
@@ -3485,7 +3501,7 @@ describe("raise", () => {
 			entry: raise("a string" as never),
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine);
 		actorRef.subscribe({
@@ -3531,17 +3547,18 @@ describe("cancel", () => {
 		// This should cancel the 'RAISED' event
 		actor.send({ type: "CANCEL" });
 
-		await new Promise<void>(res => {
+		await new Promise<void>((res) => {
 			setTimeout(() => {
 				expect(actor.getSnapshot().value).toBe("a");
+
 				res();
 			}, 20);
 		});
 	});
 
 	it("should cancel only the delayed event in the machine that scheduled it when canceling the event with the same ID in the machine that sent it first", async () => {
-		const fooSpy = jest.fn();
-		const barSpy = jest.fn();
+		const [fooSpy] = jest.fn();
+		const [barSpy] = jest.fn();
 
 		const machine = createMachine({
 			invoke: [
@@ -3577,8 +3594,10 @@ describe("cancel", () => {
 
 		await sleep(50);
 
-		// This will cause the foo actor to cancel its 'sameId' delayed event
-		// This should NOT cancel the 'sameId' delayed event in the other actor
+		/*
+		 * This will cause the foo actor to cancel its 'sameId' delayed event
+		 * This should NOT cancel the 'sameId' delayed event in the other actor
+		 */
 		actor.send({ type: "cancelFoo" });
 
 		await sleep(55);
@@ -3588,8 +3607,8 @@ describe("cancel", () => {
 	});
 
 	it("should cancel only the delayed event in the machine that scheduled it when canceling the event with the same ID in the machine that sent it second", async () => {
-		const fooSpy = jest.fn();
-		const barSpy = jest.fn();
+		const [fooSpy] = jest.fn();
+		const [barSpy] = jest.fn();
 
 		const machine = createMachine({
 			invoke: [
@@ -3625,8 +3644,10 @@ describe("cancel", () => {
 
 		await sleep(50);
 
-		// This will cause the bar actor to cancel its 'sameId' delayed event
-		// This should NOT cancel the 'sameId' delayed event in the other actor
+		/*
+		 * This will cause the bar actor to cancel its 'sameId' delayed event
+		 * This should NOT cancel the 'sameId' delayed event in the other actor
+		 */
 		actor.send({ type: "cancelBar" });
 
 		await sleep(55);
@@ -3636,7 +3657,7 @@ describe("cancel", () => {
 	});
 
 	it("should not try to clear an undefined timeout when canceling an unscheduled timer", async () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			on: {
@@ -3664,7 +3685,7 @@ describe("cancel", () => {
 	});
 
 	it("should be able to cancel a just scheduled delayed event to a just invoked child", async () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const child = createMachine({
 			on: {
@@ -3706,11 +3727,12 @@ describe("cancel", () => {
 		});
 
 		await sleep(10);
+
 		expect(spy.mock.calls).toHaveLength(0);
 	});
 
 	it("should not be able to cancel a just scheduled non-delayed event to a just invoked child", async () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const child = createMachine({
 			on: {
@@ -3972,7 +3994,7 @@ describe("actions", () => {
 	});
 
 	it("should call an inline action responding to an initial raise with the raised event", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			entry: raise({ type: "HELLO" }),
@@ -3991,7 +4013,7 @@ describe("actions", () => {
 	});
 
 	it("should call a referenced action responding to an initial raise with the raised event", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -4017,7 +4039,7 @@ describe("actions", () => {
 	});
 
 	it("should call an inline action responding to an initial raise with updated (non-initial) context", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			context: { count: 0 },
@@ -4037,7 +4059,7 @@ describe("actions", () => {
 	});
 
 	it("should call a referenced action responding to an initial raise with updated (non-initial) context", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -4064,7 +4086,7 @@ describe("actions", () => {
 	});
 
 	it("should call inline entry custom action with undefined parametrized action object", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		createActor(
 			createMachine({
 				entry: (_, params) => {
@@ -4077,7 +4099,7 @@ describe("actions", () => {
 	});
 
 	it("should call inline entry builtin action with undefined parametrized action object", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		createActor(
 			createMachine({
 				entry: assign((_, params) => {
@@ -4091,7 +4113,7 @@ describe("actions", () => {
 	});
 
 	it("should call inline transition custom action with undefined parametrized action object", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const actorRef = createActor(
 			createMachine({
@@ -4110,7 +4132,7 @@ describe("actions", () => {
 	});
 
 	it("should call inline transition builtin action with undefined parameters", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const actorRef = createActor(
 			createMachine({
@@ -4130,7 +4152,7 @@ describe("actions", () => {
 	});
 
 	it("should call a referenced custom action with undefined params when it has no params and it is referenced using a string", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		createActor(
 			createMachine(
@@ -4151,7 +4173,7 @@ describe("actions", () => {
 	});
 
 	it("should call a referenced builtin action with undefined params when it has no params and it is referenced using a string", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		createActor(
 			createMachine(
@@ -4173,7 +4195,7 @@ describe("actions", () => {
 	});
 
 	it("should call a referenced custom action with the provided parametrized action object", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		createActor(
 			createMachine(
@@ -4201,7 +4223,7 @@ describe("actions", () => {
 	});
 
 	it("should call a referenced builtin action with the provided parametrized action object", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		createActor(
 			createMachine(

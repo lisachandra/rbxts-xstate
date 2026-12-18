@@ -37,9 +37,9 @@ export function exitStates(
 		for (const historyNode of getHistoryNodes(exitStateNode)) {
 			let predicate: (sn: AnyStateNode) => boolean;
 			if (historyNode.history === "deep") {
-				predicate = sn => isAtomicStateNode(sn) && isDescendant(sn, exitStateNode);
+				predicate = (sn) => isAtomicStateNode(sn) && isDescendant(sn, exitStateNode);
 			} else {
-				predicate = sn => {
+				predicate = (sn) => {
 					return sn.parent === exitStateNode;
 				};
 			}
@@ -53,7 +53,7 @@ export function exitStates(
 			nextSnapshot,
 			event,
 			actorScope,
-			[...s.exit, ...s.getInvoke().map(def => stopChild(def.id))],
+			[...s.exit, ...s.getInvoke().map((def) => stopChild(def.id))],
 			internalQueue,
 			undefined,
 		);

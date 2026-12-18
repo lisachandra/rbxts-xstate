@@ -172,7 +172,7 @@ describe("rehydration", () => {
 	});
 
 	it("should not replay actions when starting from a persisted state", () => {
-		const entrySpy = jest.fn();
+		const [entrySpy] = jest.fn();
 		const machine = createMachine({
 			entry: entrySpy,
 		});
@@ -282,7 +282,7 @@ describe("rehydration", () => {
 	});
 
 	it("a rehydrated done child should not re-notify the parent about its completion", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -340,6 +340,7 @@ describe("rehydration", () => {
 
 		const persistedChildren = (rehydratedActor.getPersistedSnapshot() as AnyObject)
 			.children as object;
+
 		expect(Object.keys(persistedChildren)).toHaveLength(1);
 		expect((Object.values(persistedChildren)[0] as AnyObject).src).toBe("foo");
 	});
@@ -361,13 +362,14 @@ describe("rehydration", () => {
 		actorRef.send({ type: "NEXT" });
 		const persistedState = actorRef.getPersistedSnapshot();
 
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const actorRef2 = createActor(machine, { snapshot: persistedState });
 		actorRef2.subscribe({
 			complete: spy,
 		});
 
 		actorRef2.start();
+
 		expect(spy).toHaveBeenCalled();
 	});
 
@@ -394,7 +396,7 @@ describe("rehydration", () => {
 
 		const persistedState = actorRef.getPersistedSnapshot();
 
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const actorRef2 = createActor(machine, { snapshot: persistedState });
 		actorRef2.subscribe({
 			error: spy,
@@ -405,7 +407,7 @@ describe("rehydration", () => {
 	});
 
 	it(`shouldn't re-notify the parent about the error when rehydrating`, async () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -442,7 +444,7 @@ describe("rehydration", () => {
 		const subject = new BehaviorSubjectStub(0);
 		const subjectLogic = fromObservable(() => subject);
 
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine(
 			{
@@ -544,6 +546,7 @@ describe("rehydration", () => {
 		const _0 = actorRef2.getSnapshot().children.child.getSnapshot() as {
 			children: { grandchild: { getSnapshot(): { context: { count: number } } } };
 		};
+
 		expect(_0.children.grandchild.getSnapshot().context.count).toBe(1);
 	});
 });

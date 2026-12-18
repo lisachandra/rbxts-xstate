@@ -61,8 +61,10 @@ export function macrostep(
 
 	let nextEvent = event;
 
-	// Assume the state is at rest (no raised events)
-	// Determine the next state based on the next microstep
+	/*
+	 * Assume the state is at rest (no raised events)
+	 * Determine the next state based on the next microstep
+	 */
 	if (nextEvent.type !== XSTATE_INIT) {
 		const currentEvent = nextEvent;
 		const isErr = isErrorActorEvent(currentEvent);
@@ -70,9 +72,11 @@ export function macrostep(
 		const transitions = selectTransitions(currentEvent, nextSnapshot);
 
 		if (isErr && !transitions.size()) {
-			// TODO: we should likely only allow transitions selected by very explicit descriptors
-			// `*` shouldn't be matched, likely `xstate.error.*` shouldn't be either
-			// similarly `xstate.error.actor.*` and `xstate.error.actor.todo.*` have to be considered too
+			/*
+			 * TODO: we should likely only allow transitions selected by very explicit descriptors
+			 * `*` shouldn't be matched, likely `xstate.error.*` shouldn't be either
+			 * similarly `xstate.error.actor.*` and `xstate.error.actor.todo.*` have to be considered too
+			 */
 			nextSnapshot = cloneMachineSnapshot<typeof snapshot>(snapshot, {
 				status: "error",
 				error: currentEvent.error,
@@ -102,8 +106,10 @@ export function macrostep(
 			? selectEventlessTransitions(nextSnapshot, nextEvent)
 			: [];
 
-		// eventless transitions should always be selected after selecting *regular* transitions
-		// by assigning `undefined` to `previousState` we ensure that `shouldSelectEventlessTransitions` gets always computed to true in such a case
+		/*
+		 * eventless transitions should always be selected after selecting *regular* transitions
+		 * by assigning `undefined` to `previousState` we ensure that `shouldSelectEventlessTransitions` gets always computed to true in such a case
+		 */
 		const previousState = enabledTransitions.size() ? nextSnapshot : undefined;
 
 		if (!enabledTransitions.size()) {

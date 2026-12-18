@@ -11,8 +11,8 @@ import {
 import { createMachine, raise } from "@rbxts/xstate";
 import { createTestModel } from "@rbxts/xstate/out/graph";
 
-describe("Forbidden attributes", () => {
-	it("Should not let you declare invocations on your test machine", () => {
+describe("forbidden attributes", () => {
+	it("should not let you declare invocations on your test machine", () => {
 		const machine = createMachine({
 			invoke: {
 				src: "myInvoke",
@@ -24,7 +24,7 @@ describe("Forbidden attributes", () => {
 		}).toThrow("Invocations on test machines are not supported");
 	});
 
-	it("Should not let you declare after on your test machine", () => {
+	it("should not let you declare after on your test machine", () => {
 		const machine = createMachine({
 			after: {
 				5000: {
@@ -38,7 +38,7 @@ describe("Forbidden attributes", () => {
 		}).toThrow("After events on test machines are not supported");
 	});
 
-	it("Should not let you delayed actions on your machine", () => {
+	it("should not let you delayed actions on your machine", () => {
 		const machine = createMachine({
 			entry: [
 				raise(

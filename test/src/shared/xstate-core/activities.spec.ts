@@ -256,7 +256,7 @@ describe("invocations (activities)", () => {
 	});
 
 	it("should remember the invocations even after an ignored event", () => {
-		const cleanupSpy = jest.fn();
+		const [cleanupSpy] = jest.fn();
 		let active = false;
 		const machine = createMachine({
 			initial: "A",
@@ -289,7 +289,7 @@ describe("invocations (activities)", () => {
 	});
 
 	it("should remember the invocations when transitioning within the invoking state", () => {
-		const cleanupSpy = jest.fn();
+		const [cleanupSpy] = jest.fn();
 		let active = false;
 		const machine = createMachine({
 			initial: "A",

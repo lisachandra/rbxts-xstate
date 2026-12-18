@@ -99,10 +99,10 @@ export function getSimplePaths<TLogic extends AnyActorLogic>(
 		util(fromStateSerial, nextStateSerial);
 	}
 
-	const simplePaths = Array.flatMap(Object.values(pathMap), p => p.paths);
+	const simplePaths = Array.flatMap(Object.values(pathMap), (p) => p.paths);
 
 	if (resolvedOptions.toState) {
-		return simplePaths.filter(path => resolvedOptions.toState!(path.state)).map(alterPath);
+		return simplePaths.filter((path) => resolvedOptions.toState!(path.state)).map(alterPath);
 	}
 
 	return simplePaths.map(alterPath);

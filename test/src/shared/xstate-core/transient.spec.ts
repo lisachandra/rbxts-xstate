@@ -322,9 +322,11 @@ describe("transient states (eventless transitions)", () => {
 		const actorRef = createActor(greetingMachine).start();
 
 		actorRef.send({ type: "CHANGE" });
+
 		expect(actorRef.getSnapshot().value).toEqual("morning");
 
 		actorRef.send({ type: "RECHECK" });
+
 		expect(actorRef.getSnapshot().value).toEqual("evening");
 	});
 
@@ -462,6 +464,7 @@ describe("transient states (eventless transitions)", () => {
 		});
 
 		const actorRef = createActor(machine);
+
 		expect(() => actorRef.start()).never.toThrow();
 	});
 
@@ -528,6 +531,7 @@ describe("transient states (eventless transitions)", () => {
 					always: {
 						guard: ({ event }) => {
 							expect(event.type).toEqual("EVENT");
+
 							return event.type === "EVENT";
 						},
 						target: "d",
@@ -708,7 +712,7 @@ describe("transient states (eventless transitions)", () => {
 	});
 
 	it("should execute an always transition after a raised transition even if that raised transition doesn't change the state", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		let counter = 0;
 		const machine = createMachine({
 			always: {

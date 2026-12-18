@@ -21,13 +21,14 @@ describe("logger", () => {
 		});
 
 		const actor = createActor(machine, {
-			logger: arg => {
+			logger: (arg) => {
 				expect(arg).toEqual("hello");
 			},
 		}).start();
 
 		actor.start();
 		task.wait();
+
 		expect.assertions(1);
 	});
 
@@ -41,13 +42,14 @@ describe("logger", () => {
 		});
 
 		const actor = createActor(machine, {
-			logger: arg => {
+			logger: (arg) => {
 				expect(arg).toEqual("hello");
 			},
 		}).start();
 
 		actor.start();
 		task.wait();
+
 		expect.assertions(1);
 	});
 });

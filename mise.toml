@@ -1,0 +1,37 @@
+[env]
+_.file = { path = ".env", redact = true }
+
+[tools]
+"github:luau-lang/lute" = "1.0.0"
+"github:lune-org/lune" = "0.11.1"
+"github:rojo-rbx/rojo" = "7.7.0"
+bun = "1.4.4"
+gh = "2.103.3"
+jq = "1.8.2"
+node = "26.13.0"
+pnpm = "12.16.1"
+
+# sloptor is the compiler (build + typecheck), replacing rbxtsc and the native
+# preview type-checker. Packages publish declarations, which sloptor emits on a
+# `--type package` build.
+[tools."github:lisachandra/sloptor"]
+version = "3.0.0-beta.4-fork.1"
+
+[tools."github:lisachandra/sloptor".platforms]
+windows-x64 = { asset_pattern = "*windows-amd64.zip" }
+linux-x64 = { asset_pattern = "*linux-amd64.tar.gz" }
+linux-arm64 = { asset_pattern = "*linux-arm64.tar.gz" }
+darwin-arm64 = { asset_pattern = "*darwin-arm64.tar.gz" }
+
+# ree (roblox-engine-emulator) backs the offline test lane. It builds from a
+# release fork: tags carry the upstream commit the binaries were cut from;
+# scripts/emulator/reflection.json must be re-copied from the same commit on
+# every bump.
+[tools."github:lisachandra/roblox-engine-emulator"]
+version = "0.1.0-771754c6"
+
+[tools."github:lisachandra/roblox-engine-emulator".platforms]
+windows-x64 = { asset_pattern = "*windows-x86_64*.zip" }
+linux-x64 = { asset_pattern = "*linux-x86_64*.tar.gz" }
+linux-arm64 = { asset_pattern = "*linux-arm64.tar.gz" }
+darwin-arm64 = { asset_pattern = "*darwin-arm64.tar.gz" }

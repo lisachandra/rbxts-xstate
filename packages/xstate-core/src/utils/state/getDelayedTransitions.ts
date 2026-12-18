@@ -36,14 +36,14 @@ export function getDelayedTransitions(
 			: configTransition;
 		const resolvedDelay = Number.isNaN(tonumber(delay)) ? delay : tonumber(delay);
 		const eventType = mutateEntryExit(resolvedDelay);
-		return toArray(resolvedTransition).map(transition => ({
+		return toArray(resolvedTransition).map((transition) => ({
 			...transition,
 			event: eventType,
 			delay: resolvedDelay,
 		}));
 	});
 
-	return delayedTransitions.map(delayedTransition => {
+	return delayedTransitions.map((delayedTransition) => {
 		const { delay } = delayedTransition;
 		return {
 			...formatTransition(stateNode, delayedTransition.event, delayedTransition),

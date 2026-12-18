@@ -160,14 +160,14 @@ describe("die hard example", () => {
 		const dieHardModel = createDieHardModel();
 
 		const paths = dieHardModel.model.getShortestPaths({
-			toState: state => state.matches("success"),
+			toState: (state) => state.matches("success"),
 		});
 
 		it("should generate the right number of paths", () => {
 			expect(paths.size()).toEqual(2);
 		});
 
-		paths.forEach(path => {
+		paths.forEach((path) => {
 			describe(`path ${getDescription(path.state)}`, () => {
 				it(`path ${getDescription(path.state)}`, async () => {
 					await dieHardModel.model.testPath(path, dieHardModel.options);
@@ -179,14 +179,14 @@ describe("die hard example", () => {
 	describe("testing a model (simplePathsTo)", () => {
 		const dieHardModel = createDieHardModel();
 		const paths = dieHardModel.model.getSimplePaths({
-			toState: state => state.matches("success"),
+			toState: (state) => state.matches("success"),
 		});
 
 		it("should generate the right number of paths", () => {
 			expect(paths.size()).toEqual(14);
 		});
 
-		paths.forEach(path => {
+		paths.forEach((path) => {
 			describe(`reaches state ${JSON.stringify(
 				path.state.value,
 			)} (${JSON.stringify(path.state.context)})`, () => {
@@ -209,7 +209,7 @@ describe("die hard example", () => {
 				{ type: "FILL_5" },
 				{ type: "POUR_5_TO_3" },
 			],
-			{ toState: state => state.matches("success") },
+			{ toState: (state) => state.matches("success") },
 		)[0];
 
 		describe(`reaches state ${JSON.stringify(
@@ -222,7 +222,7 @@ describe("die hard example", () => {
 
 		it("should return no paths if the target does not match the last entered state", () => {
 			const paths = dieHardModel.model.getPathsFromEvents([{ type: "FILL_5" }], {
-				toState: state => state.matches("success"),
+				toState: (state) => state.matches("success"),
 			});
 
 			expect(paths).toHaveLength(0);
@@ -232,7 +232,7 @@ describe("die hard example", () => {
 	describe(".testPath(path)", () => {
 		const dieHardModel = createDieHardModel();
 		const paths = dieHardModel.model.getSimplePaths({
-			toState: state => {
+			toState: (state) => {
 				return state.matches("success") && state.context.three === 0;
 			},
 		});
@@ -241,7 +241,7 @@ describe("die hard example", () => {
 			expect(paths.size()).toEqual(6);
 		});
 
-		paths.forEach(path => {
+		paths.forEach((path) => {
 			describe(`reaches state ${JSON.stringify(
 				path.state.value,
 			)} (${JSON.stringify(path.state.context)})`, () => {
@@ -254,6 +254,7 @@ describe("die hard example", () => {
 		});
 	});
 });
+
 describe("error path trace", () => {
 	describe("should return trace for failed state", () => {
 		const machine = createMachine({
@@ -275,7 +276,7 @@ describe("error path trace", () => {
 			expect(
 				testModel
 					.getShortestPaths({
-						toState: state => state.matches("third"),
+						toState: (state) => state.matches("third"),
 					})
 					.size(),
 			).toEqual(1);
@@ -283,7 +284,7 @@ describe("error path trace", () => {
 
 		it("should show an error path trace", async () => {
 			const path = testModel.getShortestPaths({
-				toState: state => state.matches("third"),
+				toState: (state) => state.matches("third"),
 			})[0];
 			try {
 				await testModel.testPath(path, {
@@ -312,6 +313,7 @@ describe("error path trace", () => {
 							'\tState: {"value":"third"} via {"type":"NEXT_2"}',
 					),
 				);
+
 				return;
 			}
 

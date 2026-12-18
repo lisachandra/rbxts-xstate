@@ -19,8 +19,10 @@ export function computeEntrySet(
 				!isHistoryNode(s) &&
 				// if the target is different than the source then it will *definitely* be entered
 				(t.source !== s ||
-					// we know that the domain can't lie within the source
-					// if it's different than the source then it's outside of it and it means that the target has to be entered as well
+					/*
+					 * we know that the domain can't lie within the source
+					 * if it's different than the source then it's outside of it and it means that the target has to be entered as well
+					 */
 					t.source !== domain ||
 					// reentering transitions always enter the target, even if it's the source itself
 					t.reenter)

@@ -60,6 +60,7 @@ const lightMachine = createMachine({
 
 describe("interpreter", () => {
 	const warnSpy = jest.spyOn(jest.globalEnv, "warn");
+
 	beforeEach(() => {
 		warnSpy.mockReset();
 	});
@@ -118,6 +119,7 @@ describe("interpreter", () => {
 
 			setTimeout(() => {
 				expect(promiseSpawned).toEqual(1);
+
 				done();
 			}, 100);
 		});
@@ -178,7 +180,9 @@ describe("interpreter", () => {
 
 			const actorRef = createActor(machine).start();
 			called = false;
+
 			expect(actorRef.getSnapshot().value).toEqual("b");
+
 			const persisted = actorRef.getPersistedSnapshot();
 
 			createActor(machine, { snapshot: persisted }).start();
@@ -196,7 +200,7 @@ describe("interpreter", () => {
 		});
 
 		it("should not notify subscribers of the current state upon subscription (subscribe)", () => {
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 			const service = createActor(machine).start();
 
 			service.subscribe(spy);
@@ -220,18 +224,23 @@ describe("interpreter", () => {
 				},
 			});
 			const actorRef = createActor(machine);
+
 			expect(actorRef.getSnapshot().value).toBe("foo");
 
-			await new Promise(res => setTimeout(res, 10, undefined as never));
+			await new Promise((res) => setTimeout(res, 10, undefined as never));
+
 			expect(actorRef.getSnapshot().value).toBe("foo");
 
 			actorRef.start();
+
 			expect(actorRef.getSnapshot().value).toBe("foo");
 
-			await new Promise(res => setTimeout(res, 5, undefined as never));
+			await new Promise((res) => setTimeout(res, 5, undefined as never));
+
 			expect(actorRef.getSnapshot().value).toBe("foo");
 
-			await new Promise(res => setTimeout(res, 10, undefined as never));
+			await new Promise((res) => setTimeout(res, 10, undefined as never));
+
 			expect(actorRef.getSnapshot().value).toBe("bar");
 		});
 
@@ -442,21 +451,30 @@ describe("interpreter", () => {
 			actor.start();
 
 			expect(actor.getSnapshot().value).toEqual("a");
+
 			clock.increment(100);
+
 			expect(actor.getSnapshot().value).toEqual("b");
+
 			clock.increment(100 + 50);
+
 			expect(actor.getSnapshot().value).toEqual("c");
+
 			clock.increment(20);
+
 			expect(actor.getSnapshot().value).toEqual("d");
+
 			clock.increment(100 + 200);
+
 			expect(actor.getSnapshot().value).toEqual("e");
+
 			clock.increment(100 + 50);
 		});
 	});
 
 	describe("activities (deprecated)", () => {
 		it("should start activities", () => {
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 
 			const activityMachine = createMachine(
 				{
@@ -488,7 +506,7 @@ describe("interpreter", () => {
 		});
 
 		it("should stop activities", () => {
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 
 			const activityMachine = createMachine(
 				{
@@ -524,7 +542,7 @@ describe("interpreter", () => {
 		});
 
 		it("should stop activities upon stopping the service", () => {
-			const spy = jest.fn();
+			const [spy] = jest.fn();
 
 			const stopActivityMachine = createMachine(
 				{
@@ -615,7 +633,9 @@ describe("interpreter", () => {
 		service.send({ type: "KEEP_GOING" });
 
 		expect(service.getSnapshot().value).toEqual("green");
+
 		clock.increment(10);
+
 		expect(service.getSnapshot().value).toEqual("green");
 	});
 
@@ -659,6 +679,7 @@ describe("interpreter", () => {
 		service.subscribe({
 			complete: () => {
 				expect(service.getSnapshot().value).toBe("pass");
+
 				done();
 			},
 		});
@@ -691,7 +712,7 @@ describe("interpreter", () => {
 		const deferService = createActor(deferMachine);
 
 		deferService.subscribe({
-			next: nextState => {
+			next: (nextState) => {
 				state = nextState;
 			},
 			complete: done,
@@ -743,6 +764,7 @@ describe("interpreter", () => {
 
 		service.start();
 		service.send({ type: "TIMER" }); // yellow
+
 		expect(service.getSnapshot().value).toEqual("yellow");
 
 		service.stop();
@@ -782,7 +804,7 @@ describe("interpreter", () => {
 		});
 
 		const service = createActor(logMachine, {
-			logger: msg => logs.push(msg),
+			logger: (msg) => logs.push(msg),
 		}).start();
 
 		service.send({ type: "LOG" });
@@ -815,7 +837,7 @@ describe("interpreter", () => {
 		});
 
 		const service = createActor(parentMachine, {
-			logger: msg => logs.push(msg),
+			logger: (msg) => logs.push(msg),
 		}).start();
 
 		service.send({ type: "EXTERNAL_EVENT" });
@@ -917,7 +939,7 @@ describe("interpreter", () => {
 
 			const actor = createActor(parentMachine);
 			actor.subscribe({
-				next: state => {
+				next: (state) => {
 					if (state.matches("start")) {
 						const childActor = state.children.child;
 
@@ -1012,8 +1034,8 @@ describe("interpreter", () => {
 
 	describe(".start()", () => {
 		it("should initialize the service", () => {
-			const contextSpy = jest.fn();
-			const entrySpy = jest.fn();
+			const [contextSpy] = jest.fn();
+			const [entrySpy] = jest.fn();
 
 			const machine = createMachine({
 				context: contextSpy,
@@ -1033,8 +1055,8 @@ describe("interpreter", () => {
 		});
 
 		it("should not reinitialize a started service", () => {
-			const contextSpy = jest.fn();
-			const entrySpy = jest.fn();
+			const [contextSpy] = jest.fn();
+			const [entrySpy] = jest.fn();
 
 			const machine = createMachine({
 				context: contextSpy,
@@ -1061,7 +1083,9 @@ describe("interpreter", () => {
 			});
 
 			expect(actor.getSnapshot().matches("bar")).toBeTruthy();
+
 			actor.start();
+
 			expect(actor.getSnapshot().matches("bar")).toBeTruthy();
 		});
 
@@ -1078,7 +1102,9 @@ describe("interpreter", () => {
 			});
 
 			expect(actor.getSnapshot().matches("bar")).toBeTruthy();
+
 			actor.start();
+
 			expect(actor.getSnapshot().matches("bar")).toBeTruthy();
 		});
 
@@ -1101,7 +1127,9 @@ describe("interpreter", () => {
 			});
 
 			expect(actor.getSnapshot().matches({ foo: "one" })).toBeTruthy();
+
 			actor.start();
+
 			expect(actor.getSnapshot().matches({ foo: "one" })).toBeTruthy();
 		});
 	});
@@ -1240,12 +1268,14 @@ describe("interpreter", () => {
 
 			const stateValues: StateValue[] = [];
 			const service = createActor(stateMachine);
-			service.subscribe(current => stateValues.push(current.value));
+			service.subscribe((current) => stateValues.push(current.value));
 			service.start();
 			service.send({ type: "START" });
 
 			const expectedStateValues = ["idle", "next"];
+
 			expect(stateValues.size()).toEqual(expectedStateValues.size());
+
 			for (let i = 0; i < expectedStateValues.size(); i++) {
 				expect(stateValues[i]).toEqual(expectedStateValues[i]);
 			}
@@ -1274,12 +1304,14 @@ describe("interpreter", () => {
 
 			const stateValues: StateValue[] = [];
 			const service = createActor(stateMachine);
-			service.subscribe(current => stateValues.push(current.value));
+			service.subscribe((current) => stateValues.push(current.value));
 			service.start();
 			service.send({ type: "START" });
 
 			const expectedStateValues = ["idle", "next"];
+
 			expect(stateValues.size()).toEqual(expectedStateValues.size());
+
 			for (let i = 0; i < expectedStateValues.size(); i++) {
 				expect(stateValues[i]).toEqual(expectedStateValues[i]);
 			}
@@ -1323,12 +1355,13 @@ describe("interpreter", () => {
 			expect(type(intervalService["subscribe" as never])).toBe("function");
 
 			intervalService.subscribe(
-				state => {
+				(state) => {
 					count = state.context.count;
 				},
 				undefined,
 				() => {
 					expect(count).toEqual(5);
+
 					done();
 				},
 			);
@@ -1338,7 +1371,7 @@ describe("interpreter", () => {
 			let count = 0;
 			const intervalService = createActor(intervalMachine).start();
 
-			// TODO: RXJS tests
+			/* TODO: RXJS tests */
 			// @ts-ignore
 			const state0 = from(intervalService);
 
@@ -1349,6 +1382,7 @@ describe("interpreter", () => {
 				error: undefined,
 				complete: () => {
 					expect(count).toEqual(5);
+
 					done();
 				},
 			});
@@ -1383,12 +1417,13 @@ describe("interpreter", () => {
 			service.subscribe({
 				complete: () => {
 					expect(count).toEqual(2);
+
 					done();
 				},
 			});
 			service.start();
 
-			const subscription = service.subscribe(state => (count = state.context.count));
+			const subscription = service.subscribe((state) => (count = state.context.count));
 
 			service.send({ type: "INC" });
 			service.send({ type: "INC" });
@@ -1399,7 +1434,7 @@ describe("interpreter", () => {
 		});
 
 		it("should call complete() once a final state is reached", () => {
-			const completeCb = jest.fn();
+			const [completeCb] = jest.fn();
 
 			const service = createActor(
 				createMachine({
@@ -1425,7 +1460,7 @@ describe("interpreter", () => {
 		});
 
 		it("should call complete() once the interpreter is stopped", () => {
-			const completeCb = jest.fn();
+			const [completeCb] = jest.fn();
 
 			const service = createActor(createMachine({})).start();
 
@@ -1471,6 +1506,7 @@ describe("interpreter", () => {
 			);
 
 			const service = createActor(machine);
+
 			expect(() => service.start()).never.toThrow();
 		});
 	});
@@ -1553,7 +1589,7 @@ describe("interpreter", () => {
 					actors: {
 						num: fromPromise(
 							() =>
-								new Promise<number>(res => {
+								new Promise<number>((res) => {
 									setTimeout(() => {
 										res(42);
 									}, 100);
@@ -1566,7 +1602,7 @@ describe("interpreter", () => {
 			const service = createActor(parentMachine);
 
 			service.subscribe({
-				next: state => {
+				next: (state) => {
 					if (state.matches("active")) {
 						const childActor = state.children.childActor;
 
@@ -1576,6 +1612,7 @@ describe("interpreter", () => {
 				complete: () => {
 					expect(service.getSnapshot().matches("success")).toBeTruthy();
 					expect(service.getSnapshot().children).never.toHaveProperty("childActor");
+
 					done();
 				},
 			});
@@ -1626,11 +1663,12 @@ describe("interpreter", () => {
 			service.subscribe({
 				complete: () => {
 					expect(service.getSnapshot().children).never.toHaveProperty("childActor");
+
 					done();
 				},
 			});
 
-			service.subscribe(state => {
+			service.subscribe((state) => {
 				if (state.matches("active")) {
 					expect(state.children["childActor"]).never.toBeUndefined();
 				}
@@ -1660,6 +1698,7 @@ describe("interpreter", () => {
 
 			const actor = createActor(formMachine);
 			actor.start();
+
 			expect(actor.getSnapshot().children).toHaveProperty("child");
 		});
 
@@ -1732,7 +1771,7 @@ describe("interpreter", () => {
 	});
 
 	it("shouldn't execute actions when reading a snapshot of not started actor", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const actorRef = createActor(
 			createMachine({
 				entry: () => {
@@ -1747,7 +1786,7 @@ describe("interpreter", () => {
 	});
 
 	it(`should execute entry actions when starting the actor after reading its snapshot first`, () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const actorRef = createActor(
 			createMachine({
@@ -1756,6 +1795,7 @@ describe("interpreter", () => {
 		);
 
 		actorRef.getSnapshot();
+
 		expect(spy).never.toHaveBeenCalled();
 
 		actorRef.start();
@@ -1842,7 +1882,7 @@ it("should not process events sent directly to own actor ref before initial entr
 });
 
 it("should not notify the completion observer for an active logic when it gets subscribed before starting", () => {
-	const spy = jest.fn();
+	const [spy] = jest.fn();
 
 	const machine = createMachine({});
 	createActor(machine).subscribe({ complete: spy });
@@ -1851,7 +1891,7 @@ it("should not notify the completion observer for an active logic when it gets s
 });
 
 it("should not notify the completion observer for an errored logic when it gets subscribed after it errors", () => {
-	const spy = jest.fn();
+	const [spy] = jest.fn();
 
 	const machine = createMachine({
 		entry: () => {
@@ -1870,7 +1910,7 @@ it("should not notify the completion observer for an errored logic when it gets 
 });
 
 it("should notify the error observer for an errored logic when it gets subscribed after it errors", () => {
-	const spy = jest.fn();
+	const [spy] = jest.fn();
 
 	const machine = createMachine({
 		entry: () => {

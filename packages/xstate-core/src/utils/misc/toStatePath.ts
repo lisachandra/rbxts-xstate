@@ -12,8 +12,10 @@ export function toStatePath(stateId: string | string[]): string[] {
 
 		// Check for a backslash escape character
 		if (char === "\\") {
-			// If there is a next character, consume it and add it to the segment.
-			// This handles cases like `path\.segment`.
+			/*
+			 * If there is a next character, consume it and add it to the segment.
+			 * This handles cases like `path\.segment`.
+			 */
 			if (index + 1 <= stateId.size()) {
 				segment = segment + string.sub(stateId, index + 1, index + 1);
 				index += 2; // Skip both the backslash and the escaped character

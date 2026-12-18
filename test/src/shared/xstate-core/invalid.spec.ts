@@ -32,6 +32,7 @@ describe("invalid or resolved states", () => {
 				},
 			},
 		});
+
 		expect(
 			getNextSnapshot(machine, machine.resolveState({ value: "A" }), {
 				type: "E",
@@ -62,6 +63,7 @@ describe("invalid or resolved states", () => {
 				},
 			},
 		});
+
 		expect(
 			getNextSnapshot(machine, machine.resolveState({ value: { A: {}, B: {} } }), {
 				type: "E",
@@ -117,6 +119,7 @@ describe("invalid or resolved states", () => {
 				},
 			},
 		});
+
 		expect(() =>
 			getNextSnapshot(machine, machine.resolveState({ value: { A: "A3", B: "B3" } }), {
 				type: "E",
@@ -144,6 +147,7 @@ describe("invalid or resolved states", () => {
 				},
 			},
 		});
+
 		expect(
 			getNextSnapshot(machine, machine.resolveState({ value: { A: "A1", B: {} } }), {
 				type: "E",

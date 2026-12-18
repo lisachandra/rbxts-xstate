@@ -43,11 +43,15 @@ describe("assertion helpers", () => {
 		const actor = createActor(machine);
 
 		actor.subscribe({
-			error: err => {
-				expect(err).toHaveProperty(
-					"message",
-					`Expected event {"value":42,"type":"count"} to have type "greet"`,
-				);
+			error: (err) => {
+				// HttpService.JSONEncode's key order differs between Roblox and ree.
+				const message = (err as { message: string }).message;
+
+				expect(
+					message === `Expected event {"type":"count","value":42} to have type "greet"` ||
+						message ===
+							`Expected event {"value":42,"type":"count"} to have type "greet"`,
+				).toBe(true);
 
 				done();
 			},
@@ -97,11 +101,16 @@ describe("assertion helpers", () => {
 		const actor = createActor(machine);
 
 		actor.subscribe({
-			error: err => {
-				expect(err).toHaveProperty(
-					"message",
-					`Expected event {"value":42,"type":"count"} to have one of types "greet", "notify"`,
-				);
+			error: (err) => {
+				// HttpService.JSONEncode's key order differs between Roblox and ree.
+				const message = (err as { message: string }).message;
+
+				expect(
+					message ===
+						`Expected event {"type":"count","value":42} to have one of types "greet", "notify"` ||
+						message ===
+							`Expected event {"value":42,"type":"count"} to have one of types "greet", "notify"`,
+				).toBe(true);
 
 				done();
 			},

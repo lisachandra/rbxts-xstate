@@ -48,7 +48,7 @@ describe("machine.microstep()", () => {
 			actorScope,
 		);
 
-		expect(states.map(s => s.value)).toEqual(["a", "b", "c", "d"]);
+		expect(states.map((s) => s.value)).toEqual(["a", "b", "c", "d"]);
 	});
 
 	it("should return the states from microstep (transient)", () => {
@@ -74,7 +74,7 @@ describe("machine.microstep()", () => {
 			actorScope,
 		);
 
-		expect(states.map(s => s.value)).toEqual(["second", "third"]);
+		expect(states.map((s) => s.value)).toEqual(["second", "third"]);
 	});
 
 	it("should return the states from microstep (raised event)", () => {
@@ -105,7 +105,7 @@ describe("machine.microstep()", () => {
 			actorScope,
 		);
 
-		expect(states.map(s => s.value)).toEqual(["second", "third"]);
+		expect(states.map((s) => s.value)).toEqual(["second", "third"]);
 	});
 
 	it("should return a single-item array for normal transitions", () => {
@@ -128,7 +128,7 @@ describe("machine.microstep()", () => {
 			actorScope,
 		);
 
-		expect(states.map(s => s.value)).toEqual(["second"]);
+		expect(states.map((s) => s.value)).toEqual(["second"]);
 	});
 
 	it("each state should preserve their internal queue", () => {
@@ -171,6 +171,6 @@ describe("machine.microstep()", () => {
 			actorScope,
 		);
 
-		expect(states.map(s => s.value)).toEqual(["second", "third", "fourth", "fifth"]);
+		expect(states.map((s) => s.value)).toEqual(["second", "third", "fourth", "fifth"]);
 	});
 });

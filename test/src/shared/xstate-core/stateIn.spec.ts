@@ -432,12 +432,15 @@ describe('transition "in" check', () => {
 		actorRef.send({ type: "TIMER" });
 		actorRef.send({ type: "TIMER" });
 		actorRef.send({ type: "TIMER" });
+
 		expect(actorRef.getSnapshot().value).toEqual({ red: "wait" });
 
 		actorRef.send({ type: "TIMER" });
+
 		expect(actorRef.getSnapshot().value).toEqual({ red: "stop" });
 
 		actorRef.send({ type: "TIMER" });
+
 		expect(actorRef.getSnapshot().value).toEqual("green");
 	});
 
@@ -475,6 +478,7 @@ describe('transition "in" check', () => {
 		actor.send({
 			type: "NEXT",
 		});
+
 		expect(actor.getSnapshot().value).toEqual({
 			selected: {},
 			location: "success",
@@ -482,7 +486,7 @@ describe('transition "in" check', () => {
 	});
 
 	it("should be possible to check an ID with a path", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		const machine = createMachine({
 			type: "parallel",
 			states: {

@@ -101,6 +101,7 @@ describe("state meta data", () => {
 		const actorRef = createActor(lightMachine).start();
 		actorRef.send({ type: "TIMER" });
 		actorRef.send({ type: "TIMER" });
+
 		expect(actorRef.getSnapshot().getMeta()).toEqual({
 			"light.red": {
 				redData: {
@@ -194,7 +195,7 @@ describe("state meta data", () => {
 		meta["root.c.one"];
 	});
 
-	it("TS should error with unexpected meta property", () => {
+	it("tS should error with unexpected meta property", () => {
 		setup({
 			types: {
 				meta: {} as {
@@ -219,7 +220,7 @@ describe("state meta data", () => {
 		});
 	});
 
-	it("TS should error with wrong meta value type", () => {
+	it("tS should error with wrong meta value type", () => {
 		setup({
 			types: {
 				meta: {} as {
@@ -264,7 +265,7 @@ describe("state meta data", () => {
 		});
 	});
 
-	it("TS should error with unexpected transition meta property", () => {
+	it("tS should error with unexpected transition meta property", () => {
 		setup({
 			types: {
 				meta: {} as {
@@ -288,7 +289,7 @@ describe("state meta data", () => {
 		});
 	});
 
-	it("TS should error with wrong transition meta value type", () => {
+	it("tS should error with wrong transition meta value type", () => {
 		setup({
 			types: {
 				meta: {} as {
@@ -426,7 +427,7 @@ describe("state meta data", () => {
 });
 
 describe("transition meta data", () => {
-	it("TS should error with unexpected transition meta property", () => {
+	it("tS should error with unexpected transition meta property", () => {
 		setup({
 			types: {
 				meta: {} as {
@@ -450,7 +451,7 @@ describe("transition meta data", () => {
 		});
 	});
 
-	it("TS should error with wrong transition meta value type", () => {
+	it("tS should error with wrong transition meta value type", () => {
 		setup({
 			types: {
 				meta: {} as {

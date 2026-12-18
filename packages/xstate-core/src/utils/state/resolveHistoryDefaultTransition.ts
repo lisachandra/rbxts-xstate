@@ -11,7 +11,7 @@ export function resolveHistoryDefaultTransition<
 		return stateNode.parent!.getInitial();
 	}
 	return {
-		target: normalizedTarget.map(t =>
+		target: normalizedTarget.map((t) =>
 			typeIs(t, "string") ? getStateNodeByPath(stateNode.parent!, t) : t,
 		),
 	};

@@ -91,7 +91,7 @@ function checkStateIn(
 ) {
 	if (typeIs(stateValue, "string") && isStateId(stateValue)) {
 		const target = snapshot.machine.getStateNodeById(stateValue);
-		return snapshot._nodes.some(sn => sn === target);
+		return snapshot._nodes.some((sn) => sn === target);
 	}
 
 	return snapshot.matches(stateValue);
@@ -133,33 +133,31 @@ function checkNot(
 }
 
 /**
- * Higher-order guard that evaluates to `true` if the `guard` passed to it
- * evaluates to `false`.
+ * Higher-order guard that evaluates to `true` if the `guard` passed to it evaluates to `false`.
  *
  * @category Guards
  * @example
+ * 	```ts
+ * 	import { setup, not } from "@rbxts/xstate";
  *
- * ```ts
- * import { setup, not } from "@rbxts/xstate";
- *
- * const machine = setup({
+ * 	const machine = setup({
  * 	guards: {
- * 		someNamedGuard: () => false,
+ * 	someNamedGuard: () => false,
  * 	},
- * }).createMachine({
+ * 	}).createMachine({
  * 	on: {
- * 		someEvent: {
- * 			guard: not("someNamedGuard"),
- * 			actions: () => {
- * 				// will be executed if guard in `not(...)`
- * 				// evaluates to `false`
- * 			},
- * 		},
+ * 	someEvent: {
+ * 	guard: not("someNamedGuard"),
+ * 	actions: () => {
+ * 	// will be executed if guard in `not(...)`
+ * 	// evaluates to `false`
  * 	},
- * });
- * ```
+ * 	},
+ * 	},
+ * 	});
+ * 	```
  *
- * @returns A guard
+ * @returns A guard.
  */
 export function notG<TContext extends MachineContext, TExpressionEvent extends EventObject, TArg>(
 	guard: SingleGuardArg<TContext, TExpressionEvent, unknown, TArg>,
@@ -184,40 +182,35 @@ function checkAnd(
 	{ context, event }: GuardArgs<any, any>,
 	{ guards }: { guards: readonly UnknownGuard[] },
 ) {
-	return guards.every(guard => evaluateGuard(guard, context, event, snapshot));
+	return guards.every((guard) => evaluateGuard(guard, context, event, snapshot));
 }
 
 /**
- * Higher-order guard that evaluates to `true` if all `guards` passed to it
- * evaluate to `true`.
+ * Higher-order guard that evaluates to `true` if all `guards` passed to it evaluate to `true`.
  *
  * @category Guards
  * @example
+ * 	```ts
+ * 	import { setup, and } from "@rbxts/xstate";
  *
- * ```ts
- * import { setup, and } from "@rbxts/xstate";
- *
- * const machine = setup({
+ * 	const machine = setup({
  * 	guards: {
- * 		someNamedGuard: () => true,
+ * 	someNamedGuard: () => true,
  * 	},
- * }).createMachine({
+ * 	}).createMachine({
  * 	on: {
- * 		someEvent: {
- * 			guard: and([
- * 				({ context }) => context.value > 0,
- * 				"someNamedGuard",
- * 			]),
- * 			actions: () => {
- * 				// will be executed if all guards in `and(...)`
- * 				// evaluate to true
- * 			},
- * 		},
+ * 	someEvent: {
+ * 	guard: and([({ context }) => context.value > 0, "someNamedGuard"]),
+ * 	actions: () => {
+ * 	// will be executed if all guards in `and(...)`
+ * 	// evaluate to true
  * 	},
- * });
- * ```
+ * 	},
+ * 	},
+ * 	});
+ * 	```
  *
- * @returns A guard action object
+ * @returns A guard action object.
  */
 export function andG<
 	TContext extends MachineContext,
@@ -250,40 +243,36 @@ function checkOr(
 	{ context, event }: GuardArgs<any, any>,
 	{ guards }: { guards: readonly UnknownGuard[] },
 ) {
-	return guards.some(guard => evaluateGuard(guard, context, event, snapshot));
+	return guards.some((guard) => evaluateGuard(guard, context, event, snapshot));
 }
 
 /**
- * Higher-order guard that evaluates to `true` if any of the `guards` passed to
- * it evaluate to `true`.
+ * Higher-order guard that evaluates to `true` if any of the `guards` passed to it evaluate to
+ * `true`.
  *
  * @category Guards
  * @example
+ * 	```ts
+ * 	import { setup, or } from "@rbxts/xstate";
  *
- * ```ts
- * import { setup, or } from "@rbxts/xstate";
- *
- * const machine = setup({
+ * 	const machine = setup({
  * 	guards: {
- * 		someNamedGuard: () => true,
+ * 	someNamedGuard: () => true,
  * 	},
- * }).createMachine({
+ * 	}).createMachine({
  * 	on: {
- * 		someEvent: {
- * 			guard: or([
- * 				({ context }) => context.value > 0,
- * 				"someNamedGuard",
- * 			]),
- * 			actions: () => {
- * 				// will be executed if any of the guards in `or(...)`
- * 				// evaluate to true
- * 			},
- * 		},
+ * 	someEvent: {
+ * 	guard: or([({ context }) => context.value > 0, "someNamedGuard"]),
+ * 	actions: () => {
+ * 	// will be executed if any of the guards in `or(...)`
+ * 	// evaluate to true
  * 	},
- * });
- * ```
+ * 	},
+ * 	},
+ * 	});
+ * 	```
  *
- * @returns A guard action object
+ * @returns A guard action object.
  */
 export function orG<
 	TContext extends MachineContext,
@@ -353,9 +342,11 @@ export function evaluateGuard<
 				: undefined;
 
 	if (resolved !== undefined && (typeIs(resolved, "function") || !("check" in resolved))) {
-		// the existing type of `.guards` assumes non-nullable `TExpressionGuard`
-		// inline guards expect `TExpressionGuard` to be set to `undefined`
-		// it's fine to cast this here, our logic makes sure that we call those 2 "variants" correctly
+		/*
+		 * the existing type of `.guards` assumes non-nullable `TExpressionGuard`
+		 * inline guards expect `TExpressionGuard` to be set to `undefined`
+		 * it's fine to cast this here, our logic makes sure that we call those 2 "variants" correctly
+		 */
 		return resolved(guardArgs, guardParams as never);
 	}
 

@@ -58,7 +58,7 @@ const idMachine = createMachine({
 	},
 });
 
-describe("State node IDs", () => {
+describe("state node IDs", () => {
 	const expected = {
 		"A": {
 			NEXT: { A: "bar" },
@@ -149,6 +149,7 @@ describe("State node IDs", () => {
 		const unescapedState = getNextSnapshot(machine, initialState, {
 			type: "unescaped",
 		});
+
 		expect(unescapedState.value).toEqual({ foo: "bar" });
 	});
 
@@ -185,6 +186,7 @@ describe("State node IDs", () => {
 		const unescapedState = getNextSnapshot(machine, initialState, {
 			type: "unescaped",
 		});
+
 		expect(unescapedState.value).toEqual({ foo: "bar" });
 	});
 

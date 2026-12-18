@@ -28,7 +28,7 @@ describe("waitFor", () => {
 
 		setTimeout(() => service.send({ type: "NEXT" }), 10);
 
-		const state = await waitFor(service, s => s.matches("b"));
+		const state = await waitFor(service, (s) => s.matches("b"));
 
 		expect(state.value).toEqual("b");
 	});
@@ -50,7 +50,7 @@ describe("waitFor", () => {
 		const service = createActor(machine).start();
 
 		try {
-			await waitFor(service, state => state.matches("c"), { timeout: 10 });
+			await waitFor(service, (state) => state.matches("c"), { timeout: 10 });
 		} catch (e) {
 			expect(e).toHaveProperty("name", "Error");
 			expect(e).toHaveProperty("message");
@@ -72,15 +72,16 @@ describe("waitFor", () => {
 		});
 		const service = createActor(machine).start();
 		const result = await Promise.race([
-			waitFor(service, state => state.matches("c"), {
+			waitFor(service, (state) => state.matches("c"), {
 				timeout: math.huge,
 			}),
-			new Promise(res => setTimeout(res, 10, undefined as never)).then(
+			new Promise((res) => setTimeout(res, 10, undefined as never)).then(
 				() => "timeout",
 			) as never,
 		]);
 
 		expect(result).toBe("timeout");
+
 		service.stop();
 	});
 
@@ -103,7 +104,7 @@ describe("waitFor", () => {
 			service.send({ type: "NEXT" });
 		}, 10);
 
-		await expect(waitFor(service, state => state.matches("never"))).rejects.toHaveProperty(
+		await expect(waitFor(service, (state) => state.matches("never"))).rejects.toHaveProperty(
 			"message",
 			"Actor terminated without satisfying predicate",
 		);
@@ -119,7 +120,7 @@ describe("waitFor", () => {
 
 		const service = createActor(machine).start();
 
-		await expect(waitFor(service, state => state.matches("a"))).resolves.toHaveProperty(
+		await expect(waitFor(service, (state) => state.matches("a"))).resolves.toHaveProperty(
 			"value",
 			"a",
 		);
@@ -129,7 +130,7 @@ describe("waitFor", () => {
 		const machine = createMachine({});
 
 		const actorRef = createActor(machine).start();
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		actorRef.subscribe = spy;
 
 		waitFor(actorRef, () => true).then(() => {});
@@ -153,7 +154,7 @@ describe("waitFor", () => {
 
 		const service = createActor(machine).start();
 
-		await waitFor(service, state => {
+		await waitFor(service, (state) => {
 			count++;
 			return state.matches("a");
 		});
@@ -181,7 +182,7 @@ describe("waitFor", () => {
 		const service = createActor(machine).start();
 		service.send({ type: "NEXT" });
 
-		await expect(waitFor(service, state => state.matches("b"))).resolves.toHaveProperty(
+		await expect(waitFor(service, (state) => state.matches("b"))).resolves.toHaveProperty(
 			"value",
 			"b",
 		);
@@ -205,7 +206,7 @@ describe("waitFor", () => {
 		const service = createActor(machine).start();
 		service.send({ type: "NEXT" });
 
-		await expect(waitFor(service, state => state.matches("a"))).rejects.toHaveProperty(
+		await expect(waitFor(service, (state) => state.matches("a"))).rejects.toHaveProperty(
 			"message",
 			`Actor terminated without satisfying predicate`,
 		);
@@ -232,10 +233,10 @@ describe("waitFor", () => {
 		const controller = new AbortController();
 		const signal = controller.getSignal();
 		controller.abort(/* new Error("Aborted!") */);
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		service.subscribe = spy;
 		try {
-			await waitFor(service, state => state.matches("b"), { signal });
+			await waitFor(service, (state) => state.matches("b"), { signal });
 			throw new Error("should have rejected");
 		} catch {
 			expect(spy).never.toHaveBeenCalled();
@@ -263,11 +264,11 @@ describe("waitFor", () => {
 		const controller = new AbortController();
 		const signal = controller.getSignal();
 		controller.abort(/* new Error("Aborted!") */);
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		rawset(signal, "addEventListener", spy);
 
 		try {
-			await waitFor(service, state => state.matches("b"), { signal });
+			await waitFor(service, (state) => state.matches("b"), { signal });
 			throw new Error("should have rejected");
 		} catch {
 			expect(spy).never.toHaveBeenCalled();
@@ -295,10 +296,11 @@ describe("waitFor", () => {
 		const controller = new AbortController();
 		const signal = controller.getSignal();
 
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		rawset(signal, "addEventListener", spy);
 
-		await waitFor(service, state => state.matches("b"), { signal });
+		await waitFor(service, (state) => state.matches("b"), { signal });
+
 		expect(spy).never.toHaveBeenCalled();
 	});
 
@@ -325,7 +327,7 @@ describe("waitFor", () => {
 		controller.abort(/* new Error("Aborted!") */);
 
 		await expect(
-			waitFor(service, state => state.matches("b"), { signal }),
+			waitFor(service, (state) => state.matches("b"), { signal }),
 		).rejects.toBeUndefined();
 	});
 
@@ -346,7 +348,7 @@ describe("waitFor", () => {
 		setTimeout(() => controller.abort(/* new Error("Aborted!") */), 10);
 
 		await expect(
-			waitFor(service, state => state.matches("b"), { signal }),
+			waitFor(service, (state) => state.matches("b"), { signal }),
 		).rejects.toBeUndefined();
 	});
 
@@ -372,10 +374,10 @@ describe("waitFor", () => {
 
 		const controller = new AbortController();
 		const signal = controller.getSignal();
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		rawset(signal, "removeEventListener", spy);
 
-		await waitFor(service, state => state.matches("b"), { signal });
+		await waitFor(service, (state) => state.matches("b"), { signal });
 
 		expect(spy).toHaveBeenCalledTimes(1);
 	});
@@ -401,11 +403,11 @@ describe("waitFor", () => {
 
 		const controller = new AbortController();
 		const signal = controller.getSignal();
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 		rawset(signal, "removeEventListener", spy);
 
 		try {
-			await waitFor(service, state => state.matches("never"), { signal });
+			await waitFor(service, (state) => state.matches("never"), { signal });
 			throw new Error("should have rejected");
 		} catch {
 			expect(spy).toHaveBeenCalledTimes(1);

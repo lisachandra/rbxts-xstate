@@ -23,7 +23,7 @@ describe("custom test models", () => {
 		}, 15);
 
 		const model = new TestModel(transition, {
-			events: state => {
+			events: (state) => {
 				if (state.context % 2 === 0) {
 					return [{ type: "even" }];
 				}
@@ -32,7 +32,7 @@ describe("custom test models", () => {
 		});
 
 		const paths = model.getShortestPaths({
-			toState: state => state.context === 1,
+			toState: (state) => state.context === 1,
 		});
 
 		expect(paths.size()).toBeGreaterThan(0);
@@ -50,7 +50,7 @@ describe("custom test models", () => {
 		}, 15);
 
 		const model = new TestModel(transition, {
-			events: state => {
+			events: (state) => {
 				if (state.context % 2 === 0) {
 					return [{ type: "even" }];
 				}
@@ -68,17 +68,19 @@ describe("custom test models", () => {
 		});
 
 		const paths = model.getShortestPaths({
-			toState: state => state.context === 1,
+			toState: (state) => state.context === 1,
 		});
 
 		await testUtils.testPaths(paths, {
 			states: {
-				even: state => {
+				even: (state) => {
 					testedStateKeys.push("even");
+
 					expect(state.context % 2).toBe(0);
 				},
-				odd: state => {
+				odd: (state) => {
 					testedStateKeys.push("odd");
+
 					expect(state.context % 2).toBe(1);
 				},
 			},

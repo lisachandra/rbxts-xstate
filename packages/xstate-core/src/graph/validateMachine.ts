@@ -12,8 +12,8 @@ const validateState = (state: AnyStateNode) => {
 	[
 		...state.entry,
 		...state.exit,
-		Array.flatMap(Object.values(state.transitions), t => Array.flatMap(t, t => t.actions)),
-	].forEach(action => {
+		Array.flatMap(Object.values(state.transitions), (t) => Array.flatMap(t, (t) => t.actions)),
+	].forEach((action) => {
 		// TODO: this doesn't check referenced actions, only the inline ones
 		if (
 			typeIs(action, "table") &&

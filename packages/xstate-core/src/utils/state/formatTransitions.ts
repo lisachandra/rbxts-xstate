@@ -24,7 +24,7 @@ export function formatTransitions<TContext extends MachineContext, TEvent extend
 			const transitionsConfig = stateNode.config.on[descriptor as string];
 			transitions.set(
 				descriptor,
-				toTransitionConfigArray(transitionsConfig).map(t =>
+				toTransitionConfigArray(transitionsConfig).map((t) =>
 					formatTransition(stateNode, descriptor, t),
 				),
 			);
@@ -34,7 +34,7 @@ export function formatTransitions<TContext extends MachineContext, TEvent extend
 		const descriptor = `xstate.done.state.${stateNode.id}`;
 		transitions.set(
 			descriptor,
-			toTransitionConfigArray(stateNode.config.onDone).map(t =>
+			toTransitionConfigArray(stateNode.config.onDone).map((t) =>
 				formatTransition(stateNode, descriptor, t),
 			),
 		);
@@ -44,7 +44,7 @@ export function formatTransitions<TContext extends MachineContext, TEvent extend
 			const descriptor = `xstate.done.actor.${invokeDef.id}`;
 			transitions.set(
 				descriptor,
-				toTransitionConfigArray(invokeDef.onDone).map(t =>
+				toTransitionConfigArray(invokeDef.onDone).map((t) =>
 					formatTransition(stateNode, descriptor, t),
 				),
 			);
@@ -53,7 +53,7 @@ export function formatTransitions<TContext extends MachineContext, TEvent extend
 			const descriptor = `xstate.error.actor.${invokeDef.id}`;
 			transitions.set(
 				descriptor,
-				toTransitionConfigArray(invokeDef.onError).map(t =>
+				toTransitionConfigArray(invokeDef.onError).map((t) =>
 					formatTransition(stateNode, descriptor, t),
 				),
 			);
@@ -62,7 +62,7 @@ export function formatTransitions<TContext extends MachineContext, TEvent extend
 			const descriptor = `xstate.snapshot.${invokeDef.id}`;
 			transitions.set(
 				descriptor,
-				toTransitionConfigArray(invokeDef.onSnapshot).map(t =>
+				toTransitionConfigArray(invokeDef.onSnapshot).map((t) =>
 					formatTransition(stateNode, descriptor, t),
 				),
 			);

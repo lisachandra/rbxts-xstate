@@ -49,8 +49,9 @@ describe("system", () => {
 					invoke: [
 						{
 							src: fromCallback(({ receive }) => {
-								receive(event => {
+								receive((event) => {
 									expect((event as AnyObject).type).toBe("HELLO");
+
 									done();
 								});
 							}),
@@ -94,8 +95,9 @@ describe("system", () => {
 			context: ({ spawn }) => ({
 				ref: spawn(
 					fromCallback(({ receive }) => {
-						receive(event => {
+						receive((event) => {
 							expect(event.type).toBe("HELLO");
+
 							done();
 						});
 					}),
@@ -148,6 +150,7 @@ describe("system", () => {
 	it("root actor can be given the systemId", () => {
 		const machine = createMachine({});
 		const actor = createActor(machine, { systemId: "test" });
+
 		expect(actor.system.get("test")).toBe(actor);
 	});
 
@@ -230,7 +233,7 @@ describe("system", () => {
 			},
 		});
 
-		const errorSpy = jest.fn();
+		const [errorSpy] = jest.fn();
 
 		const actorRef = createActor(machine, { systemId: "test" });
 		actorRef.subscribe({
@@ -351,6 +354,7 @@ describe("system", () => {
 					entry: sendTo(
 						({ system }) => {
 							expect(system.get("test")).toBeDefined();
+
 							return system.get("test");
 						},
 						{ type: "FOO" },
@@ -364,6 +368,7 @@ describe("system", () => {
 
 	it("should be accessible in promise logic", () => {
 		expect.assertions(2);
+
 		const machine = createMachine({
 			invoke: [
 				{
@@ -373,6 +378,7 @@ describe("system", () => {
 				{
 					src: fromPromise(({ system }) => {
 						expect(system.get("test")).toBeDefined();
+
 						return Promise.resolve();
 					}),
 				},
@@ -386,6 +392,7 @@ describe("system", () => {
 
 	it("should be accessible in transition logic", () => {
 		expect.assertions(2);
+
 		const machine = createMachine({
 			invoke: [
 				{
@@ -396,6 +403,7 @@ describe("system", () => {
 				{
 					src: fromTransition((_state, _event, { system }) => {
 						expect(system.get("test")).toBeDefined();
+
 						return 0;
 					}, 0),
 					systemId: "reducer",
@@ -414,6 +422,7 @@ describe("system", () => {
 	// TODO: RXJS
 	it.skip("should be accessible in observable logic", () => {
 		expect.assertions(2);
+
 		const machine = createMachine({
 			invoke: [
 				{
@@ -424,6 +433,7 @@ describe("system", () => {
 				{
 					src: fromObservable(({ system }) => {
 						expect(system.get("test")).toBeDefined();
+
 						return of(0);
 					}),
 				},
@@ -438,6 +448,7 @@ describe("system", () => {
 	// TODO: RXJS
 	it.skip("should be accessible in event observable logic", () => {
 		expect.assertions(2);
+
 		const machine = createMachine({
 			invoke: [
 				{
@@ -448,6 +459,7 @@ describe("system", () => {
 				{
 					src: fromEventObservable(({ system }) => {
 						expect(system.get("test")).toBeDefined();
+
 						return of({ type: "a" });
 					}),
 				},
@@ -461,6 +473,7 @@ describe("system", () => {
 
 	it("should be accessible in callback logic", () => {
 		expect.assertions(2);
+
 		const machine = createMachine({
 			invoke: [
 				{
@@ -481,7 +494,7 @@ describe("system", () => {
 	});
 
 	it("should gracefully handle re-registration of a `systemId` during a reentering transition", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		let counter = 0;
 
@@ -494,7 +507,7 @@ describe("system", () => {
 						src: fromCallback(({ receive }) => {
 							const localId = counter++;
 
-							receive(event => {
+							receive((event) => {
 								spy(localId, event);
 							});
 
@@ -526,7 +539,7 @@ describe("system", () => {
 	});
 
 	it("should be able to send an event to an ancestor with a registered `systemId` from an initial entry action", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const child = createMachine({
 			entry: sendTo(({ system }) => system.get("myRoot"), {

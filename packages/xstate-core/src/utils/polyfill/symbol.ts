@@ -2,7 +2,7 @@ import { Symbol } from "@rbxts/luau-polyfill";
 
 declare global {
 	interface SymbolConstructor {
-		readonly observable: symbol;
+		readonly observable: unique symbol;
 	}
 }
 

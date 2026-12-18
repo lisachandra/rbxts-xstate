@@ -75,7 +75,7 @@ describe("event emitter", () => {
 				type: "someEvent",
 			});
 		});
-		const event = await new Promise<AnyEventObject>(res => {
+		const event = await new Promise<AnyEventObject>((res) => {
 			actor.on("emitted", res);
 		});
 
@@ -108,7 +108,7 @@ describe("event emitter", () => {
 				type: "someEvent",
 			});
 		});
-		const event = await new Promise<AnyEventObject>(res => {
+		const event = await new Promise<AnyEventObject>((res) => {
 			actor.on("emitted", res);
 		});
 
@@ -137,7 +137,8 @@ describe("event emitter", () => {
 				type: "someEvent",
 			});
 		});
-		await new Promise(resolve => setTimeout(resolve, 10, undefined));
+		await new Promise((resolve) => setTimeout(resolve, 10, undefined));
+
 		expect(actor.getSnapshot().status).toEqual("active");
 	});
 
@@ -160,7 +161,7 @@ describe("event emitter", () => {
 				type: "someEvent",
 			});
 		});
-		const event = await new Promise<AnyEventObject>(res => {
+		const event = await new Promise<AnyEventObject>((res) => {
 			actor.on("emitted", res);
 		});
 
@@ -171,7 +172,7 @@ describe("event emitter", () => {
 	});
 
 	it("listener should be able to read the updated snapshot of the emitting actor", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = createMachine({
 			initial: "a",
@@ -201,7 +202,7 @@ describe("event emitter", () => {
 	});
 
 	it("wildcard listeners should be able to receive all emitted events", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const machine = setup({
 			types: {
@@ -218,7 +219,7 @@ describe("event emitter", () => {
 
 		const actor = createActor(machine);
 
-		actor.on("*", ev => {
+		actor.on("*", (ev) => {
 			ev.type satisfies "emitted" | "anotherEmitted";
 
 			// @ts-expect-error
@@ -234,7 +235,7 @@ describe("event emitter", () => {
 	});
 
 	it("events can be emitted from promise logic", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const logic = fromPromise<any, any, { type: "emitted"; msg: string }>(async ({ emit }) => {
 			emit({
@@ -245,7 +246,7 @@ describe("event emitter", () => {
 
 		const actor = createActor(logic);
 
-		actor.on("emitted", ev => {
+		actor.on("emitted", (ev) => {
 			ev.type satisfies "emitted";
 
 			// @ts-expect-error
@@ -267,7 +268,7 @@ describe("event emitter", () => {
 	});
 
 	it("events can be emitted from transition logic", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const logic = fromTransition<any, any, any, any, { type: "emitted"; msg: string }>(
 			(s, e, { emit }) => {
@@ -284,7 +285,7 @@ describe("event emitter", () => {
 
 		const actor = createActor(logic);
 
-		actor.on("emitted", ev => {
+		actor.on("emitted", (ev) => {
 			ev.type satisfies "emitted";
 
 			// @ts-expect-error
@@ -308,7 +309,7 @@ describe("event emitter", () => {
 	});
 
 	it("events can be emitted from observable logic", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const logic = fromObservable<any, any, { type: "emitted"; msg: string }>(({ emit }) => {
 			emit({
@@ -327,7 +328,7 @@ describe("event emitter", () => {
 
 		const actor = createActor(logic);
 
-		actor.on("emitted", ev => {
+		actor.on("emitted", (ev) => {
 			ev.type satisfies "emitted";
 
 			// @ts-expect-error
@@ -349,7 +350,7 @@ describe("event emitter", () => {
 	});
 
 	it("events can be emitted from event observable logic", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const logic = fromEventObservable<any, any, { type: "emitted"; msg: string }>(
 			({ emit }) => {
@@ -370,7 +371,7 @@ describe("event emitter", () => {
 
 		const actor = createActor(logic);
 
-		actor.on("emitted", ev => {
+		actor.on("emitted", (ev) => {
 			ev.type satisfies "emitted";
 
 			// @ts-expect-error
@@ -392,7 +393,7 @@ describe("event emitter", () => {
 	});
 
 	it("events can be emitted from callback logic", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const logic = fromCallback<any, any, { type: "emitted"; msg: string }>(({ emit }) => {
 			emit({
@@ -403,7 +404,7 @@ describe("event emitter", () => {
 
 		const actor = createActor(logic);
 
-		actor.on("emitted", ev => {
+		actor.on("emitted", (ev) => {
 			ev.type satisfies "emitted";
 
 			// @ts-expect-error
@@ -425,7 +426,7 @@ describe("event emitter", () => {
 	});
 
 	it("events can be emitted from callback logic (restored root)", () => {
-		const spy = jest.fn();
+		const [spy] = jest.fn();
 
 		const logic = fromCallback<any, any, { type: "emitted"; msg: string }>(({ emit }) => {
 			emit({
@@ -453,7 +454,7 @@ describe("event emitter", () => {
 			snapshot: persistedSnapshot,
 		});
 
-		restoredActor.getSnapshot().children.cb!.on("emitted", ev => {
+		restoredActor.getSnapshot().children.cb!.on("emitted", (ev) => {
 			spy(ev);
 		});
 
